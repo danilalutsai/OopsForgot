@@ -88,8 +88,12 @@ function setUp(): Promise<GoogleId> {
  */
 export async function drawGoogleButton(parent: HTMLElement, text: 'continue_with' | 'signin', onToken: OnToken) {
   const id = await setUp();
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  // the app's own theme choice wins over the system one (theme.ts)
+  const chosen = document.documentElement.dataset.theme;
+  const dark = chosen ? chosen === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   id.renderButton(parent, {
+    // the app is in English; otherwise Google picks the visitor's language
+    locale: 'en',
     type: 'standard',
     theme: dark ? 'filled_black' : 'outline',
     size: 'large',
