@@ -13,6 +13,7 @@ import {
 import type { AuthError } from '@supabase/supabase-js';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import GoogleIdButton from '../components/GoogleIdButton.vue';
 import SheetLine from '../items/SheetLine.vue';
 import { INPUT } from '../items/ui';
 import { blockedOffline } from '../online';
@@ -102,6 +103,21 @@ async function googleAgain() {
   );
 }
 
+/** With Google's own button: a fresh sign-in, then saving the password again goes through. */
+async function googleAgainWithToken(token: string, nonce: string) {
+  if (
+    await run(
+      () => auth.signInWithGoogleToken(token, nonce),
+      () => 'auth.errors.google',
+    )
+  )
+    toasts.show('login.signedInAgain');
+}
+
+async function connectGoogleWithToken(token: string, nonce: string) {
+  if (await run(() => auth.connectGoogleToken(token, nonce), failed)) toasts.show('login.googleConnected');
+}
+
 async function connectGoogle() {
   // on success the browser is already leaving for Google
   await run(() => auth.connectGoogle(), failed);
@@ -171,15 +187,16 @@ async function logOutEverywhere() {
       >
         {{ addingPassword ? $t('login.addPassword') : $t('login.savePassword') }}
       </button>
-      <button
-        v-if="needsGoogleAgain"
-        type="button"
-        :disabled="busy"
-        class="self-start rounded-full border border-line px-4 py-1.5 font-semibold disabled:opacity-40"
-        @click="googleAgain"
-      >
-        {{ $t('deleteAccount.googleButton') }}
-      </button>
+      <GoogleIdButton v-if="needsGoogleAgain" text="signin" @token="googleAgainWithToken">
+        <button
+          type="button"
+          :disabled="busy"
+          class="self-start rounded-full border border-line px-4 py-1.5 font-semibold disabled:opacity-40"
+          @click="googleAgain"
+        >
+          {{ $t('deleteAccount.googleButton') }}
+        </button>
+      </GoogleIdButton>
     </form>
   </SheetLine>
 
@@ -192,14 +209,16 @@ async function logOutEverywhere() {
     <div class="flex flex-col gap-2 text-sm">
       <template v-if="!auth.googleConnected">
         <p class="text-muted">{{ $t('login.connectHint') }}</p>
-        <button
-          type="button"
-          :disabled="busy"
-          class="self-start rounded-full bg-accent px-4 py-1.5 font-semibold text-on-accent disabled:opacity-40"
-          @click="connectGoogle"
-        >
-          {{ $t('login.connectGoogle') }}
-        </button>
+        <GoogleIdButton text="continue_with" @token="connectGoogleWithToken">
+          <button
+            type="button"
+            :disabled="busy"
+            class="self-start rounded-full bg-accent px-4 py-1.5 font-semibold text-on-accent disabled:opacity-40"
+            @click="connectGoogle"
+          >
+            {{ $t('login.connectGoogle') }}
+          </button>
+        </GoogleIdButton>
       </template>
       <template v-else-if="auth.googleRemovable">
         <p class="text-muted">{{ $t('login.disconnectHint') }}</p>

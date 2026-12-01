@@ -238,6 +238,15 @@ export const useAuth = defineStore('auth', () => {
     return error;
   }
 
+  /**
+   * Signs in with the ID token Google's own button handed this page (see google.ts); a fresh
+   * sign-in also counts as proof it is them, like the redirect. The profile loads through SIGNED_IN.
+   */
+  async function signInWithGoogleToken(token: string, nonce: string) {
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token, nonce });
+    return error;
+  }
+
   /** A Google signup checks their names and confirms 16+. */
   async function finishSignup(name: string, surname: string) {
     const { error } = await supabase.rpc('finish_signup', { name: name.trim(), surname: surname.trim() });
@@ -284,6 +293,13 @@ export const useAuth = defineStore('auth', () => {
       provider: 'google',
       options: { redirectTo: `${origin()}/account` },
     });
+    return error;
+  }
+
+  /** Adds Google to this account with the ID token from Google's own button; no page is left. */
+  async function connectGoogleToken(token: string, nonce: string) {
+    const { error } = await supabase.auth.linkIdentity({ provider: 'google', token, nonce });
+    if (!error) await keepFreshAccount();
     return error;
   }
 
@@ -383,10 +399,12 @@ export const useAuth = defineStore('auth', () => {
     signUp,
     logIn,
     signInWithGoogle,
+    signInWithGoogleToken,
     finishSignup,
     changeEmail,
     changePassword,
     connectGoogle,
+    connectGoogleToken,
     disconnectGoogle,
     logOutEverywhere,
     logOut,

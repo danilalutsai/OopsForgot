@@ -450,7 +450,8 @@
     },
     "done": "Your account and everything in it have been deleted.",
     "googleAgain": "To make sure it’s you, sign in with Google again first.",
-    "googleButton": "Sign in with Google again"
+    "googleButton": "Sign in with Google again",
+    "signedInAgain": "Signed in with Google again. Type DELETE below within 10 minutes."
   },
   "login": {
     "email": "Email",
@@ -477,6 +478,8 @@
     "disconnectGoogle": "Disconnect Google",
     "disconnectHint": "You will log in with your email and password. Logging in with Google again connects it again.",
     "googleDisconnected": "Google disconnected",
+    "googleConnected": "Google connected",
+    "signedInAgain": "Signed in with Google again. Save your password now.",
     "logOutEverywhere": "Log out everywhere",
     "logOutEverywhereHint": "Logs you out here at once, and on your other phones and computers within an hour. Reminders stop on all of them until you turn notifications on again.",
     "logOutEverywhereConfirm": "Log out everywhere?",

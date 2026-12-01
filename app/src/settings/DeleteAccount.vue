@@ -11,6 +11,7 @@ import {
 } from 'reka-ui';
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import GoogleIdButton from '../components/GoogleIdButton.vue';
 import { INPUT } from '../items/ui';
 import { blockedOffline } from '../online';
 import { onBackFromAnotherSite } from '../safeNext';
@@ -25,9 +26,12 @@ const password = ref('');
 const typed = ref('');
 const error = ref<string | null>(null);
 const busy = ref(false);
+/** signed in with Google again inside the dialog, so it can delete without a password */
+const signedInAgain = ref(false);
 
 watch(open, (isOpen) => {
   if (!isOpen) return;
+  signedInAgain.value = false;
   password.value = typed.value = '';
   error.value = null;
 });
@@ -51,6 +55,16 @@ async function googleAgain() {
     busy.value = false;
     error.value = 'auth.errors.google';
   }
+}
+
+/** With Google's own button the person never leaves: the dialog stays open, ready to delete. */
+async function googleAgainWithToken(token: string, nonce: string) {
+  busy.value = true;
+  error.value = null;
+  const failed = await auth.signInWithGoogleToken(token, nonce);
+  busy.value = false;
+  if (failed) error.value = 'auth.errors.google';
+  else signedInAgain.value = true;
 }
 
 async function deleteAccount() {
@@ -100,15 +114,20 @@ async function deleteAccount() {
             <input v-model="password" type="password" autocomplete="current-password" :class="INPUT" />
           </label>
           <template v-else>
-            <p>{{ $t('deleteAccount.googleAgain') }}</p>
-            <button
-              type="button"
-              :disabled="busy"
-              class="rounded-xl border border-line py-2.5 font-semibold disabled:opacity-40"
-              @click="googleAgain"
-            >
-              {{ $t('deleteAccount.googleButton') }}
-            </button>
+            <p v-if="signedInAgain" class="font-medium">{{ $t('deleteAccount.signedInAgain') }}</p>
+            <template v-else>
+              <p>{{ $t('deleteAccount.googleAgain') }}</p>
+              <GoogleIdButton text="signin" @token="googleAgainWithToken">
+                <button
+                  type="button"
+                  :disabled="busy"
+                  class="rounded-xl border border-line py-2.5 font-semibold disabled:opacity-40"
+                  @click="googleAgain"
+                >
+                  {{ $t('deleteAccount.googleButton') }}
+                </button>
+              </GoogleIdButton>
+            </template>
           </template>
           <label class="flex flex-col gap-1">
             <span class="font-medium">{{ $t('deleteAccount.type') }}</span>
