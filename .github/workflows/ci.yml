@@ -135,7 +135,7 @@ jobs:
       - name: Check the live app
         run: |
           # the address lives in one place: shared/src/app-url.ts
-          app_url=$(sed -n "s/^export const APP_URL = '\(.*\)'$/\1/p" shared/src/app-url.ts)
+          app_url=$(sed -n "s/^export const APP_URL = '\(.*\)';\{0,1\}$/\1/p" shared/src/app-url.ts)
           test -n "$app_url"
           curl -fsS "$app_url/" | grep -q '<div id="app">'
           curl -fsS -X POST "${{ vars.SUPABASE_URL }}/rest/v1/rpc/keep_alive" \
