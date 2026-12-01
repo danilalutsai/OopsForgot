@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
-import { useToasts } from '../stores/toasts'
+import { onBeforeUnmount, onMounted } from 'vue';
+import { useToasts } from '../stores/toasts';
 
 // An open sheet hides the rest of the app from screen readers, so while one is open the
 // message shows inside it (inSheet) and the app-wide bar steps aside.
-const props = defineProps<{ inSheet?: boolean }>()
-const toasts = useToasts()
-onMounted(() => props.inSheet && toasts.sheetsOpen++)
-onBeforeUnmount(() => props.inSheet && toasts.sheetsOpen--)
+const props = defineProps<{ inSheet?: boolean }>();
+const toasts = useToasts();
+onMounted(() => props.inSheet && toasts.sheetsOpen++);
+onBeforeUnmount(() => props.inSheet && toasts.sheetsOpen--);
 </script>
 
 <template>

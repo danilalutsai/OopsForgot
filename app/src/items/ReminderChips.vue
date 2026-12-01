@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { type Recurrence, type ReminderOffset, reminderChoices } from '@oopsforgot/shared'
-import { computed } from 'vue'
-import { formatTime } from '../format'
-import { dayReminderTime, nowLocal } from '../today'
+import { type Recurrence, type ReminderOffset, reminderChoices } from '@oopsforgot/shared';
+import { computed } from 'vue';
+import { formatTime } from '../format';
+import { dayReminderTime, nowLocal } from '../today';
 
-const props = defineProps<{ dueDate: string; dueTime: string | null; recurrence: Recurrence | null | undefined }>()
-const model = defineModel<ReminderOffset[]>({ required: true })
+const props = defineProps<{ dueDate: string; dueTime: string | null; recurrence: Recurrence | null | undefined }>();
+const model = defineModel<ReminderOffset[]>({ required: true });
 
 const choices = computed(() =>
   reminderChoices(
@@ -13,14 +13,14 @@ const choices = computed(() =>
     nowLocal.value,
     dayReminderTime.value,
   ),
-)
+);
 /** The chosen Reminders that will really be kept. */
-const picked = computed(() => choices.value.filter((c) => c.allowed && model.value.includes(c.offset)))
+const picked = computed(() => choices.value.filter((c) => c.allowed && model.value.includes(c.offset)));
 /** One line per reason something is greyed out. */
-const reasons = computed(() => [...new Set(choices.value.flatMap((c) => (c.reason ? [c.reason] : [])))])
+const reasons = computed(() => [...new Set(choices.value.flatMap((c) => (c.reason ? [c.reason] : [])))]);
 
 function toggle(offset: ReminderOffset) {
-  model.value = model.value.includes(offset) ? model.value.filter((o) => o !== offset) : [...model.value, offset]
+  model.value = model.value.includes(offset) ? model.value.filter((o) => o !== offset) : [...model.value, offset];
 }
 </script>
 

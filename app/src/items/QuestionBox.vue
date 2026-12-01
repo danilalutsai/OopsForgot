@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import { countdown, type OpenQuestion } from '@oopsforgot/shared'
-import { computed, ref } from 'vue'
-import { today } from '../today'
-import { useItemActions } from './actions'
-import type { Item } from './api'
-import DateTimeInput from '../components/DateTimeInput.vue'
-import AppSelect from '../components/AppSelect.vue'
-import { useI18n } from 'vue-i18n'
+import { countdown, type OpenQuestion } from '@oopsforgot/shared';
+import { computed, ref } from 'vue';
+import { today } from '../today';
+import { useItemActions } from './actions';
+import type { Item } from './api';
+import DateTimeInput from '../components/DateTimeInput.vue';
+import AppSelect from '../components/AppSelect.vue';
+import { useI18n } from 'vue-i18n';
 
-const props = defineProps<{ item: Item; question: OpenQuestion; disabled: boolean }>()
-const actions = useItemActions()
-const newDate = ref('')
-const unit = ref<'week' | 'month' | 'year'>('year')
-const { t } = useI18n()
+const props = defineProps<{ item: Item; question: OpenQuestion; disabled: boolean }>();
+const actions = useItemActions();
+const newDate = ref('');
+const unit = ref<'week' | 'month' | 'year'>('year');
+const { t } = useI18n();
 const units = computed(() =>
   (['week', 'month', 'year'] as const).map((u) => ({ value: u, label: t(`questions.every.${u}`) })),
-)
+);
 const daysAgo = computed(() => {
-  const left = countdown(props.item.due_date, today.value)
-  return left.kind === 'expired' ? left.days : 0
-})
+  const left = countdown(props.item.due_date, today.value);
+  return left.kind === 'expired' ? left.days : 0;
+});
 </script>
 
 <template>

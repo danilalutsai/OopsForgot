@@ -8,42 +8,42 @@ import {
   AlertDialogPortal,
   AlertDialogRoot,
   AlertDialogTitle,
-} from 'reka-ui'
-import { computed, ref } from 'vue'
-import { INPUT } from '../items/ui'
-import { blockedOffline } from '../online'
-import { useAuth } from '../stores/auth'
-import { useToasts } from '../stores/toasts'
+} from 'reka-ui';
+import { computed, ref } from 'vue';
+import { INPUT } from '../items/ui';
+import { blockedOffline } from '../online';
+import { useAuth } from '../stores/auth';
+import { useToasts } from '../stores/toasts';
 
-const auth = useAuth()
-const toasts = useToasts()
-const busy = ref(false)
-const confirmingReset = ref(false)
-const linkBox = ref<HTMLInputElement>()
+const auth = useAuth();
+const toasts = useToasts();
+const busy = ref(false);
+const confirmingReset = ref(false);
+const linkBox = ref<HTMLInputElement>();
 
 const link = computed(() =>
   auth.profile?.calendar_token
     ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/calendar-feed?token=${auth.profile.calendar_token}`
     : null,
-)
+);
 
 async function set(on: boolean) {
-  if (blockedOffline()) return
-  busy.value = true
-  const failed = await auth.setCalendarFeed(on)
-  busy.value = false
-  if (failed) toasts.show('calendarFeed.failed')
+  if (blockedOffline()) return;
+  busy.value = true;
+  const failed = await auth.setCalendarFeed(on);
+  busy.value = false;
+  if (failed) toasts.show('calendarFeed.failed');
 }
 
 async function copy() {
-  if (!link.value) return
+  if (!link.value) return;
   try {
-    await navigator.clipboard.writeText(link.value)
-    toasts.show('calendarFeed.copied')
+    await navigator.clipboard.writeText(link.value);
+    toasts.show('calendarFeed.copied');
   } catch {
     // some browsers refuse: the link is selected in its box instead, ready to copy by hand
-    linkBox.value?.select()
-    toasts.show('calendarFeed.copyByHand')
+    linkBox.value?.select();
+    toasts.show('calendarFeed.copyByHand');
   }
 }
 </script>

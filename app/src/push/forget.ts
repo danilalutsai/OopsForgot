@@ -1,9 +1,9 @@
-import { supabase } from '../supabase'
+import { supabase } from '../supabase';
 
 async function thisSubscription() {
-  if (!('serviceWorker' in navigator)) return null
-  const reg = await navigator.serviceWorker.getRegistration()
-  return (await reg?.pushManager.getSubscription()) ?? null
+  if (!('serviceWorker' in navigator)) return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  return (await reg?.pushManager.getSubscription()) ?? null;
 }
 
 /**
@@ -12,7 +12,7 @@ async function thisSubscription() {
  */
 export async function unsubscribeThisBrowser() {
   try {
-    await (await thisSubscription())?.unsubscribe()
+    await (await thisSubscription())?.unsubscribe();
   } catch {
     // never block what called this
   }
@@ -21,14 +21,14 @@ export async function unsubscribeThisBrowser() {
 /** On log out: remove this browser from the person's devices (giving up after 2 s), then unsubscribe it. */
 export async function forgetThisDevice() {
   try {
-    const sub = await thisSubscription()
-    if (!sub) return
+    const sub = await thisSubscription();
+    if (!sub) return;
     await Promise.race([
       supabase.from('push_devices').delete().eq('endpoint', sub.endpoint),
       new Promise((resolve) => setTimeout(resolve, 2000)),
-    ])
+    ]);
   } catch {
     // logging out must never fail or hang because of push
   }
-  await unsubscribeThisBrowser()
+  await unsubscribeThisBrowser();
 }

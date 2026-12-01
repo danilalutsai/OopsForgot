@@ -1,9 +1,9 @@
 // Reminder sender. Supabase Cron calls it every 5 minutes. It works out, with the shared rules,
 // which Reminders fell due since the last run that worked, claims each one so it goes out only once,
 // and sends each of that person's devices one push per Event (tapping it opens that Event).
-import { createClient } from 'npm:@supabase/supabase-js@2.119.0'
-import { type Device, pushProblem, send, testing } from '../_shared/push.ts'
-import { isServerCaller } from '../_shared/serverCaller.ts'
+import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
+import { type Device, pushProblem, send, testing } from '../_shared/push.ts';
+import { isServerCaller } from '../_shared/serverCaller.ts';
 import {
   automaticExpenseDates,
   dueReminders,
@@ -13,43 +13,43 @@ import {
   type SenderPerson,
   todayIn,
   usableTimeZone,
-} from '../../../shared/src/index.ts'
+} from '../../../shared/src/index.ts';
 
-const env = (name: string) => Deno.env.get(name) ?? ''
-const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY')
+const env = (name: string) => Deno.env.get(name) ?? '';
+const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY');
 /** A run never looks further back than this, even after a long outage. */
-const MAX_CATCH_UP_MS = 24 * 60 * 60 * 1000
-const PAGE = 1000
+const MAX_CATCH_UP_MS = 24 * 60 * 60 * 1000;
+const PAGE = 1000;
 
-const db = createClient(env('SUPABASE_URL'), SERVICE_KEY, { auth: { persistSession: false } })
+const db = createClient(env('SUPABASE_URL'), SERVICE_KEY, { auth: { persistSession: false } });
 
 // deno-lint-ignore no-explicit-any
-type Row = Record<string, any>
+type Row = Record<string, any>;
 
 /** Every row of a table, page by page (the API returns at most 1000 at a time). */
 async function all<T extends Row>(table: string, columns: string): Promise<T[]> {
-  const rows: T[] = []
+  const rows: T[] = [];
   for (let start = 0; ; start += PAGE) {
     const query = db
       .from(table)
       .select(columns)
       .order('id')
-      .range(start, start + PAGE - 1)
-    const { data, error } = await query
-    if (error) throw error
-    rows.push(...(data as unknown as T[]))
-    if (data.length < PAGE) return rows
+      .range(start, start + PAGE - 1);
+    const { data, error } = await query;
+    if (error) throw error;
+    rows.push(...(data as unknown as T[]));
+    if (data.length < PAGE) return rows;
   }
 }
 
 function groupByUser<T extends Row>(rows: T[]): Map<string, T[]> {
-  const map = new Map<string, T[]>()
+  const map = new Map<string, T[]>();
   for (const r of rows) {
-    const list = map.get(r.user_id)
-    if (list) list.push(r)
-    else map.set(r.user_id, [r])
+    const list = map.get(r.user_id);
+    if (list) list.push(r);
+    else map.set(r.user_id, [r]);
   }
-  return map
+  return map;
 }
 
 /**
@@ -63,14 +63,14 @@ async function createAutomaticExpenses(
   senderItems: Map<string, SenderItem>,
   now: Date,
 ) {
-  const today = todayIn(person.timeZone, now)
-  const rows: Row[] = []
-  const moved: string[] = []
+  const today = todayIn(person.timeZone, now);
+  const rows: Row[] = [];
+  const moved: string[] = [];
   for (const i of items) {
-    if (i.expenses_through === today) continue
-    moved.push(i.id)
-    const s = senderItems.get(i.id)
-    if (!s) continue
+    if (i.expenses_through === today) continue;
+    moved.push(i.id);
+    const s = senderItems.get(i.id);
+    if (!s) continue;
     for (const date of automaticExpenseDates(
       {
         dueDate: s.dueDate,
@@ -89,16 +89,16 @@ async function createAutomaticExpenses(
         date,
         item_id: i.id,
         item_name: s.name,
-      })
+      });
     }
   }
   if (rows.length) {
-    const { error } = await db.from('expenses').upsert(rows, { onConflict: 'item_id,date', ignoreDuplicates: true })
-    if (error) throw error
+    const { error } = await db.from('expenses').upsert(rows, { onConflict: 'item_id,date', ignoreDuplicates: true });
+    if (error) throw error;
   }
   if (moved.length) {
-    const { error } = await db.from('items').update({ expenses_through: today }).in('id', moved)
-    if (error) throw error
+    const { error } = await db.from('items').update({ expenses_through: today }).in('id', moved);
+    if (error) throw error;
   }
 }
 
@@ -107,8 +107,8 @@ async function createAutomaticExpenses(
  * Returns what was sent, or null for nothing.
  */
 async function remind(person: SenderPerson, items: SenderItem[], targets: Device[], from: Date, to: Date) {
-  const due = dueReminders(person, items, from, to)
-  if (!due.length) return null
+  const due = dueReminders(person, items, from, to);
+  if (!due.length) return null;
 
   // Claim before sending: a Reminder another run already claimed is skipped here. The claim is for
   // the exact moment, so an Event moved to a new date or time gets its Reminders again, while a
@@ -118,54 +118,54 @@ async function remind(person: SenderPerson, items: SenderItem[], targets: Device
     due_date: d.dueDate,
     kind: d.kind,
     send_at: d.sendAt.toISOString(),
-  }))
+  }));
   const { data: claimedRows, error } = await db
     .from('sent_reminders')
     .upsert(rows, { onConflict: 'item_id,due_date,kind,send_at', ignoreDuplicates: true })
-    .select('item_id, due_date, kind, send_at')
-  if (error) throw error
-  if (!claimedRows?.length) return null
+    .select('item_id, due_date, kind, send_at');
+  if (error) throw error;
+  if (!claimedRows?.length) return null;
   // the claimed ones, with their moments as worked out here (the database writes times its own way)
   const key = (r: { item_id: string; due_date: string; kind: string; send_at: string }) =>
-    `${r.item_id}|${r.due_date}|${r.kind}|${new Date(r.send_at).getTime()}`
-  const won = new Set(claimedRows.map(key))
-  const claimed = rows.filter((r) => won.has(key(r)))
+    `${r.item_id}|${r.due_date}|${r.kind}|${new Date(r.send_at).getTime()}`;
+  const won = new Set(claimedRows.map(key));
+  const claimed = rows.filter((r) => won.has(key(r)));
 
-  const byId = new Map(items.map((i) => [i.id, i]))
+  const byId = new Map(items.map((i) => [i.id, i]));
   const entries: MessageEntry[] = claimed.map((c) => {
-    const i = byId.get(c.item_id)!
+    const i = byId.get(c.item_id)!;
     return {
       item: { id: i.id, name: i.name, category: i.category, dueTime: i.dueTime },
       dueDate: c.due_date,
       kind: c.kind,
       sendAt: c.send_at,
-    }
-  })
-  const messages = pushMessages(person, entries, todayIn(person.timeZone, to))
+    };
+  });
+  const messages = pushMessages(person, entries, todayIn(person.timeZone, to));
   // per device: gone as soon as the push service says so, delivered if any push got through
   const outcomes = await Promise.all(
     targets.map(async (d) => {
-      let delivered = false
+      let delivered = false;
       for (const m of messages) {
-        const outcome = await send(d, JSON.stringify(m))
-        if (outcome === 'gone') return 'gone' as const
-        if (outcome === 'delivered') delivered = true
+        const outcome = await send(d, JSON.stringify(m));
+        if (outcome === 'gone') return 'gone' as const;
+        if (outcome === 'delivered') delivered = true;
       }
-      return delivered ? ('delivered' as const) : ('failed' as const)
+      return delivered ? ('delivered' as const) : ('failed' as const);
     }),
-  )
-  const gone = targets.filter((_, n) => outcomes[n] === 'gone').map((d) => d.id)
-  if (gone.length) await db.from('push_devices').delete().in('id', gone)
+  );
+  const gone = targets.filter((_, n) => outcomes[n] === 'gone').map((d) => d.id);
+  if (gone.length) await db.from('push_devices').delete().in('id', gone);
 
   // Nothing reached any device and something may work next time: release the claims, so the
   // next run (which looks back to the last full success) sends them again.
-  const failed = outcomes.includes('failed') && !outcomes.includes('delivered')
+  const failed = outcomes.includes('failed') && !outcomes.includes('delivered');
   if (failed) {
     for (const c of claimed) {
       await db
         .from('sent_reminders')
         .delete()
-        .match({ item_id: c.item_id, due_date: c.due_date, kind: c.kind, send_at: c.send_at })
+        .match({ item_id: c.item_id, due_date: c.due_date, kind: c.kind, send_at: c.send_at });
     }
   }
   return {
@@ -174,20 +174,20 @@ async function remind(person: SenderPerson, items: SenderItem[], targets: Device
     entries: claimed,
     delivered: targets.filter((_, n) => outcomes[n] === 'delivered').map((d) => d.endpoint),
     failed,
-  }
+  };
 }
 
 async function serveRun(req: Request): Promise<Response> {
-  if (!(await isServerCaller(req))) return new Response('Forbidden', { status: 403 })
+  if (!(await isServerCaller(req))) return new Response('Forbidden', { status: 403 });
   // nothing is marked sent and the run marker stays put, so the next run catches up once it's fixed
-  if (pushProblem) return Response.json({ error: 'push-not-set-up', reason: pushProblem }, { status: 503 })
-  const input = await req.json().catch(() => ({}))
+  if (pushProblem) return Response.json({ error: 'push-not-set-up', reason: pushProblem }, { status: 503 });
+  const input = await req.json().catch(() => ({}));
 
-  const to = testing && input.now ? new Date(input.now) : new Date()
-  const { data: run } = await db.from('reminder_runs').select('last_run_at').maybeSingle()
-  const earliest = new Date(to.getTime() - MAX_CATCH_UP_MS)
-  const last = testing && input.from ? new Date(input.from) : run ? new Date(run.last_run_at) : null
-  const from = last ? (last > earliest ? last : earliest) : new Date(to.getTime() - 15 * 60_000)
+  const to = testing && input.now ? new Date(input.now) : new Date();
+  const { data: run } = await db.from('reminder_runs').select('last_run_at').maybeSingle();
+  const earliest = new Date(to.getTime() - MAX_CATCH_UP_MS);
+  const last = testing && input.from ? new Date(input.from) : run ? new Date(run.last_run_at) : null;
+  const from = last ? (last > earliest ? last : earliest) : new Date(to.getTime() - 15 * 60_000);
 
   const [people, items, devices] = await Promise.all([
     all<Row>('profiles', 'id, name, time_zone, day_reminder_time'),
@@ -196,22 +196,22 @@ async function serveRun(req: Request): Promise<Response> {
       'id, user_id, name, category, due_date, due_time, recurrence_unit, recurrence_every, reminder_offsets, handled_due_date, kept_expired_due_date, created_at, price_cents, expenses_through',
     ),
     all<Device & Row>('push_devices', 'id, user_id, endpoint, p256dh, auth'),
-  ])
-  const itemsOf = groupByUser(items)
-  const devicesOf = groupByUser(devices)
+  ]);
+  const itemsOf = groupByUser(items);
+  const devicesOf = groupByUser(devices);
 
-  const report: unknown[] = []
-  let anyFailed = false
+  const report: unknown[] = [];
+  let anyFailed = false;
 
   for (const p of people) {
-    const owned = itemsOf.get(p.id)
-    if (!owned?.length) continue
+    const owned = itemsOf.get(p.id);
+    if (!owned?.length) continue;
     const person: SenderPerson = {
       id: p.id,
       name: p.name,
       timeZone: usableTimeZone(p.time_zone),
       dayReminderTime: p.day_reminder_time.slice(0, 5),
-    }
+    };
     const senderItems = new Map<string, SenderItem>(
       owned.map((i) => [
         i.id,
@@ -228,40 +228,40 @@ async function serveRun(req: Request): Promise<Response> {
           createdAt: new Date(i.created_at),
         },
       ]),
-    )
+    );
     // Reminders first; one person's problem never stops everyone else's
     try {
-      const sent = await remind(person, [...senderItems.values()], devicesOf.get(p.id) ?? [], from, to)
+      const sent = await remind(person, [...senderItems.values()], devicesOf.get(p.id) ?? [], from, to);
       if (sent) {
-        report.push(sent)
-        if (sent.failed) anyFailed = true
+        report.push(sent);
+        if (sent.failed) anyFailed = true;
       }
     } catch (e) {
-      console.error(`Reminders for ${p.id} failed`, e)
-      anyFailed = true
+      console.error(`Reminders for ${p.id} failed`, e);
+      anyFailed = true;
     }
 
     // Expenses are an extra: a problem here is logged and never holds up Reminders
     try {
-      await createAutomaticExpenses(person, owned, senderItems, to)
+      await createAutomaticExpenses(person, owned, senderItems, to);
     } catch (e) {
-      console.error(`Automatic Expenses for ${p.id} failed`, e)
+      console.error(`Automatic Expenses for ${p.id} failed`, e);
     }
   }
 
   // The next run starts where this one ended, unless something failed and needs another try.
   if (!anyFailed && !(testing && input.from)) {
-    await db.from('reminder_runs').upsert({ id: 1, last_run_at: to.toISOString() })
+    await db.from('reminder_runs').upsert({ id: 1, last_run_at: to.toISOString() });
   }
-  return Response.json({ from, to, sent: report, failed: anyFailed })
+  return Response.json({ from, to, sent: report, failed: anyFailed });
 }
 
 // A crash answers with what went wrong (database and push errors carry no secrets), so the
 // cron's stored answer says why a run failed.
 Deno.serve((req) =>
   serveRun(req).catch((e) => {
-    console.error('Run failed', e)
-    const reason = e instanceof Error ? e.message : typeof e === 'object' ? JSON.stringify(e) : String(e)
-    return Response.json({ error: 'run-failed', reason: reason.slice(0, 500) }, { status: 500 })
+    console.error('Run failed', e);
+    const reason = e instanceof Error ? e.message : typeof e === 'object' ? JSON.stringify(e) : String(e);
+    return Response.json({ error: 'run-failed', reason: reason.slice(0, 500) }, { status: 500 });
   }),
-)
+);

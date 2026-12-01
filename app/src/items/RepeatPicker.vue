@@ -1,43 +1,45 @@
 <script setup lang="ts">
-import type { Recurrence } from '@oopsforgot/shared'
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import AppSelect from '../components/AppSelect.vue'
-import { INPUT } from './ui'
+import type { Recurrence } from '@oopsforgot/shared';
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import AppSelect from '../components/AppSelect.vue';
+import { INPUT } from './ui';
 
 /** How often the Item repeats: null for a one-time Item, undefined while the custom count is invalid. */
-const model = defineModel<Recurrence | null | undefined>({ required: true })
+const model = defineModel<Recurrence | null | undefined>({ required: true });
 
-type Choice = 'none' | 'day' | 'week' | 'month' | 'year' | 'custom'
-const CHOICES = ['none', 'day', 'week', 'month', 'year', 'custom'] as const
-const UNITS = ['day', 'week', 'month', 'year'] as const
-const { t } = useI18n()
-const start = model.value
+type Choice = 'none' | 'day' | 'week' | 'month' | 'year' | 'custom';
+const CHOICES = ['none', 'day', 'week', 'month', 'year', 'custom'] as const;
+const UNITS = ['day', 'week', 'month', 'year'] as const;
+const { t } = useI18n();
+const start = model.value;
 // undefined means a custom count that isn't valid yet: reopen on Custom with an empty box, never as "none"
-const choice = ref<Choice>(start === undefined ? 'custom' : !start ? 'none' : start.every === 1 ? start.unit : 'custom')
-const customEvery = ref(start === undefined ? '' : start && choice.value === 'custom' ? String(start.every) : '2')
-const customUnit = ref<Recurrence['unit']>(start && choice.value === 'custom' ? start.unit : 'month')
+const choice = ref<Choice>(
+  start === undefined ? 'custom' : !start ? 'none' : start.every === 1 ? start.unit : 'custom',
+);
+const customEvery = ref(start === undefined ? '' : start && choice.value === 'custom' ? String(start.every) : '2');
+const customUnit = ref<Recurrence['unit']>(start && choice.value === 'custom' ? start.unit : 'month');
 
 /** The custom repeat count when it is a plain whole number from 1 to 365, else null. */
 const customCount = computed(() => {
-  const text = customEvery.value.trim()
-  const n = Number(text)
-  return /^\d{1,3}$/.test(text) && n >= 1 && n <= 365 ? n : null
-})
-const choiceOptions = computed(() => CHOICES.map((o) => ({ value: o, label: t(`itemForm.repeatOptions.${o}`) })))
+  const text = customEvery.value.trim();
+  const n = Number(text);
+  return /^\d{1,3}$/.test(text) && n >= 1 && n <= 365 ? n : null;
+});
+const choiceOptions = computed(() => CHOICES.map((o) => ({ value: o, label: t(`itemForm.repeatOptions.${o}`) })));
 const unitOptions = computed(() =>
   UNITS.map((u) => ({ value: u, label: t(`itemForm.units.${u}`, customCount.value ?? 2) })),
-)
+);
 
 watch(
   [choice, customCount, customUnit],
   () => {
-    if (choice.value === 'none') model.value = null
-    else if (choice.value !== 'custom') model.value = { unit: choice.value, every: 1 }
-    else model.value = customCount.value === null ? undefined : { unit: customUnit.value, every: customCount.value }
+    if (choice.value === 'none') model.value = null;
+    else if (choice.value !== 'custom') model.value = { unit: choice.value, every: 1 };
+    else model.value = customCount.value === null ? undefined : { unit: customUnit.value, every: customCount.value };
   },
   { immediate: true },
-)
+);
 </script>
 
 <template>

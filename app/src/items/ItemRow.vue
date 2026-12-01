@@ -1,107 +1,107 @@
 <script setup lang="ts">
-import { countdown, type OpenQuestion, urgency } from '@oopsforgot/shared'
-import { Check } from '@lucide/vue'
-import { gsap } from 'gsap'
-import CategoryIcon from '../components/CategoryIcon.vue'
-import { computed, ref } from 'vue'
-import { formatDate, formatMoney, formatTimes } from '../format'
-import { duration } from '../motion'
-import { currency, today } from '../today'
-import { type Item, recurrenceOf } from './api'
-import CountdownText from './CountdownText.vue'
-import { URGENCY_BG } from './urgencyClasses'
+import { countdown, type OpenQuestion, urgency } from '@oopsforgot/shared';
+import { Check } from '@lucide/vue';
+import { gsap } from 'gsap';
+import CategoryIcon from '../components/CategoryIcon.vue';
+import { computed, ref } from 'vue';
+import { formatDate, formatMoney, formatTimes } from '../format';
+import { duration } from '../motion';
+import { currency, today } from '../today';
+import { type Item, recurrenceOf } from './api';
+import CountdownText from './CountdownText.vue';
+import { URGENCY_BG } from './urgencyClasses';
 
-const emit = defineEmits<{ open: []; toggleHandled: [] }>()
+const emit = defineEmits<{ open: []; toggleHandled: [] }>();
 const props = withDefaults(
   defineProps<{
-    item: Item
+    item: Item;
     /** the Due date the Item is on today */
-    due: string
-    handled: boolean
+    due: string;
+    handled: boolean;
     /** a question waiting for an answer; the row shows it instead of the Handled button */
-    question: OpenQuestion | null
+    question: OpenQuestion | null;
     /** false for a Due date other than the one the Item is on now: Handled applies only to that one */
-    canHandle?: boolean
+    canHandle?: boolean;
     /** Expired (one-time, past its Due date or Finish time): the row turns grey */
-    expired?: boolean
+    expired?: boolean;
     /** Deletes the Item; resolves false when that failed, so the row slides back. */
-    remove: () => Promise<boolean>
+    remove: () => Promise<boolean>;
   }>(),
   { canHandle: true, expired: false },
-)
+);
 
-const repeats = computed(() => recurrenceOf(props.item))
+const repeats = computed(() => recurrenceOf(props.item));
 const level = computed(() =>
   props.expired ? 'grey' : urgency({ dueDate: props.due, handled: props.handled }, today.value),
-)
-const left = computed(() => countdown(props.due, today.value))
+);
+const left = computed(() => countdown(props.due, today.value));
 const textColor = {
   red: 'text-urgent-red',
   yellow: 'text-urgent-yellow-text',
   green: 'text-urgent-green-text',
   grey: 'text-muted',
-}
+};
 
 // Swipe right = Handled (or Undo), swipe left = Delete (with Undo); a short swipe springs back.
-const SWIPE = 80
-const slider = ref<HTMLElement>()
-let start: { x: number; y: number } | null = null
-let swiping = false
+const SWIPE = 80;
+const slider = ref<HTMLElement>();
+let start: { x: number; y: number } | null = null;
+let swiping = false;
 /** Which way the row is being swiped, so what the swipe does shows underneath it. */
-const showing = ref<'handled' | 'delete' | null>(null)
-const canSwipeHandled = computed(() => !props.question && props.canHandle)
+const showing = ref<'handled' | 'delete' | null>(null);
+const canSwipeHandled = computed(() => !props.question && props.canHandle);
 /** Back in place: nothing underneath shows any more. */
 const springBack = (el: HTMLElement) =>
-  gsap.to(el, { x: 0, duration: duration(0.2), ease: 'power2.out', onComplete: () => (showing.value = null) })
+  gsap.to(el, { x: 0, duration: duration(0.2), ease: 'power2.out', onComplete: () => (showing.value = null) });
 function down(e: PointerEvent) {
-  start = { x: e.clientX, y: e.clientY }
-  swiping = false
+  start = { x: e.clientX, y: e.clientY };
+  swiping = false;
 }
 function move(e: PointerEvent) {
-  if (!start || !slider.value) return
-  const dx = e.clientX - start.x
+  if (!start || !slider.value) return;
+  const dx = e.clientX - start.x;
   if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - start.y)) {
-    swiping = true
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    swiping = true;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
-  if (!swiping) return
+  if (!swiping) return;
   // right only does something when Handled can be marked here
-  const x = dx > 0 && !canSwipeHandled.value ? 0 : dx
-  showing.value = x > 0 ? 'handled' : x < 0 ? 'delete' : null
-  gsap.set(slider.value, { x })
+  const x = dx > 0 && !canSwipeHandled.value ? 0 : dx;
+  showing.value = x > 0 ? 'handled' : x < 0 ? 'delete' : null;
+  gsap.set(slider.value, { x });
 }
 function up(e: PointerEvent) {
-  if (!start || !slider.value) return
-  const dx = e.clientX - start.x
-  start = null
-  if (!swiping) return
+  if (!start || !slider.value) return;
+  const dx = e.clientX - start.x;
+  start = null;
+  if (!swiping) return;
   if (dx < -SWIPE) {
-    const el = slider.value
+    const el = slider.value;
     gsap.to(el, {
       x: '-100%',
       duration: duration(0.2),
       ease: 'power2.out',
       onComplete: async () => {
-        if (!(await props.remove())) springBack(el)
+        if (!(await props.remove())) springBack(el);
       },
-    })
-    return
+    });
+    return;
   }
-  springBack(slider.value)
-  if (dx > SWIPE && canSwipeHandled.value) emit('toggleHandled')
+  springBack(slider.value);
+  if (dx > SWIPE && canSwipeHandled.value) emit('toggleHandled');
 }
 /** A gesture the browser cancelled never deletes or marks Handled: it just springs back. */
 function cancel() {
-  start = null
-  if (slider.value) springBack(slider.value)
+  start = null;
+  if (slider.value) springBack(slider.value);
 }
 
 /** A swipe must not also count as a tap that opens the Item. */
 function click(e: MouseEvent) {
   if (swiping) {
-    e.stopPropagation()
-    e.preventDefault()
-    swiping = false
+    e.stopPropagation();
+    e.preventDefault();
+    swiping = false;
   }
 }
 </script>

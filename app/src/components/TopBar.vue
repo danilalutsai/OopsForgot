@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import AppLogo from './AppLogo.vue'
-import AvatarMenu from './AvatarMenu.vue'
+import AppLogo from './AppLogo.vue';
+import AvatarMenu from './AvatarMenu.vue';
 
-defineProps<{ title?: string }>()
+defineProps<{ title?: string }>();
 </script>
 
 <template>

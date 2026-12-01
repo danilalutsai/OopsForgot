@@ -9,23 +9,23 @@ export function startAppUpdates(
   reload: () => void,
 ) {
   // the first visit has no old version to leave: its service worker taking over needs no reload
-  const hadVersion = !!sw.controller
-  let waiting = false
-  const check = () => void sw.ready.then((r) => r.update()).catch(() => {})
+  const hadVersion = !!sw.controller;
+  let waiting = false;
+  const check = () => void sw.ready.then((r) => r.update()).catch(() => {});
   function reloadIfFree() {
-    if (!waiting || doc.querySelector('[role="dialog"]')) return
-    waiting = false
-    reload()
+    if (!waiting || doc.querySelector('[role="dialog"]')) return;
+    waiting = false;
+    reload();
   }
   sw.addEventListener('controllerchange', () => {
-    if (!hadVersion) return
-    waiting = true
-    reloadIfFree()
-  })
+    if (!hadVersion) return;
+    waiting = true;
+    reloadIfFree();
+  });
   doc.addEventListener('visibilitychange', () => {
-    if (doc.visibilityState !== 'visible') return
-    reloadIfFree()
-    check()
-  })
-  check()
+    if (doc.visibilityState !== 'visible') return;
+    reloadIfFree();
+    check();
+  });
+  check();
 }

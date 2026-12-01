@@ -1,36 +1,36 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import AuthCard from '../../components/AuthCard.vue'
-import GoogleButton from '../../components/GoogleButton.vue'
-import TextField from '../../components/TextField.vue'
-import { useAuth } from '../../stores/auth'
-import { authErrorKey } from './errors'
+import { ref } from 'vue';
+import AuthCard from '../../components/AuthCard.vue';
+import GoogleButton from '../../components/GoogleButton.vue';
+import TextField from '../../components/TextField.vue';
+import { useAuth } from '../../stores/auth';
+import { authErrorKey } from './errors';
 
-const auth = useAuth()
-const name = ref('')
-const surname = ref('')
-const email = ref('')
-const password = ref('')
-const age = ref(false)
-const error = ref<string | null>(null)
-const sent = ref(false)
-const busy = ref(false)
+const auth = useAuth();
+const name = ref('');
+const surname = ref('');
+const email = ref('');
+const password = ref('');
+const age = ref(false);
+const error = ref<string | null>(null);
+const sent = ref(false);
+const busy = ref(false);
 
 async function submit() {
-  error.value = null
-  if (!name.value.trim() || !surname.value.trim() || !email.value.trim()) return (error.value = 'auth.errors.required')
-  if (password.value.length < 8) return (error.value = 'auth.errors.weakPassword')
-  if (!age.value) return (error.value = 'auth.errors.age')
-  busy.value = true
+  error.value = null;
+  if (!name.value.trim() || !surname.value.trim() || !email.value.trim()) return (error.value = 'auth.errors.required');
+  if (password.value.length < 8) return (error.value = 'auth.errors.weakPassword');
+  if (!age.value) return (error.value = 'auth.errors.age');
+  busy.value = true;
   const failed = await auth.signUp({
     email: email.value.trim(),
     password: password.value,
     name: name.value,
     surname: surname.value,
-  })
-  busy.value = false
-  if (failed) error.value = authErrorKey(failed, { sendsEmail: true })
-  else sent.value = true
+  });
+  busy.value = false;
+  if (failed) error.value = authErrorKey(failed, { sendsEmail: true });
+  else sent.value = true;
 }
 </script>
 

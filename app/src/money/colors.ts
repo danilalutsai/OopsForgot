@@ -1,4 +1,4 @@
-import type { Category } from '@oopsforgot/shared'
+import type { Category } from '@oopsforgot/shared';
 
 /** One colour per Category for the ring and chips; distinct in light and dark, never relied on alone. */
 export const CATEGORY_COLORS: Record<Category, string> = {
@@ -12,4 +12,4 @@ export const CATEGORY_COLORS: Record<Category, string> = {
   purchases: '#eab308',
   travel: '#06b6d4',
   other: '#a3a3a3',
-}
+};

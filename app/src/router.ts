@@ -1,8 +1,8 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import { useAuth } from './stores/auth'
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuth } from './stores/auth';
 // read a failed email link's error from the address before the first redirect drops it
-import './views/auth/errors'
-import ItemsView from './views/ItemsView.vue'
+import './views/auth/errors';
+import ItemsView from './views/ItemsView.vue';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -28,19 +28,19 @@ export const router = createRouter({
     { path: '/welcome', name: 'welcome', component: () => import('./views/auth/WelcomeView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('./views/PrivacyView.vue'), meta: { public: true } },
   ],
-})
+});
 
 router.beforeEach(async (to) => {
-  const auth = useAuth()
-  await auth.ready
-  if (auth.recovering && to.name !== 'reset-password') return { name: 'reset-password' }
+  const auth = useAuth();
+  await auth.ready;
+  if (auth.recovering && to.name !== 'reset-password') return { name: 'reset-password' };
   // keep where the person was going (a Reminder link, say) to continue there after logging in
   if (!to.meta.public && !auth.loggedIn)
-    return { name: 'login', query: to.fullPath === '/' ? {} : { next: to.fullPath } }
-  if ((to.name === 'login' || to.name === 'signup') && auth.loggedIn) return { name: 'items' }
+    return { name: 'login', query: to.fullPath === '/' ? {} : { next: to.fullPath } };
+  if ((to.name === 'login' || to.name === 'signup') && auth.loggedIn) return { name: 'items' };
   // a Google signup says they are 16 or older before using the app (the Privacy notice stays readable)
-  if (auth.loggedIn) await auth.profileLoaded()
+  if (auth.loggedIn) await auth.profileLoaded();
   if (auth.loggedIn && auth.needsWelcome && to.name !== 'welcome' && to.name !== 'privacy')
-    return { name: 'welcome', query: to.fullPath === '/' ? {} : { next: to.fullPath } }
-  if (to.name === 'welcome' && !auth.needsWelcome) return { name: 'items' }
-})
+    return { name: 'welcome', query: to.fullPath === '/' ? {} : { next: to.fullPath } };
+  if (to.name === 'welcome' && !auth.needsWelcome) return { name: 'items' };
+});

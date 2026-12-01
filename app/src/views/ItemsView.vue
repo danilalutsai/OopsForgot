@@ -1,60 +1,60 @@
 <script setup lang="ts">
-import { dashboardGroup, type DashboardGroup } from '@oopsforgot/shared'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowDown, ArrowUp, Plus } from '@lucide/vue'
-import TopBar from '../components/TopBar.vue'
-import { useItemActions } from '../items/actions'
-import AddItemSheet from '../items/AddItemSheet.vue'
-import CalendarView from '../items/CalendarView.vue'
-import { dueDateOf, expiredNow, handledNow, questionOf, useItems } from '../items/api'
-import ItemRow from '../items/ItemRow.vue'
-import ItemSheet from '../items/ItemSheet.vue'
-import ListBanners from '../items/ListBanners.vue'
-import { useAuth } from '../stores/auth'
-import { useToasts } from '../stores/toasts'
-import { reducedMotion } from '../motion'
-import { nowLocal, today } from '../today'
+import { dashboardGroup, type DashboardGroup } from '@oopsforgot/shared';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ArrowDown, ArrowUp, Plus } from '@lucide/vue';
+import TopBar from '../components/TopBar.vue';
+import { useItemActions } from '../items/actions';
+import AddItemSheet from '../items/AddItemSheet.vue';
+import CalendarView from '../items/CalendarView.vue';
+import { dueDateOf, expiredNow, handledNow, questionOf, useItems } from '../items/api';
+import ItemRow from '../items/ItemRow.vue';
+import ItemSheet from '../items/ItemSheet.vue';
+import ListBanners from '../items/ListBanners.vue';
+import { useAuth } from '../stores/auth';
+import { useToasts } from '../stores/toasts';
+import { reducedMotion } from '../motion';
+import { nowLocal, today } from '../today';
 
-const auth = useAuth()
-const items = useItems()
-const actions = useItemActions()
-const toasts = useToasts()
-const adding = ref(false)
+const auth = useAuth();
+const items = useItems();
+const actions = useItemActions();
+const toasts = useToasts();
+const adding = ref(false);
 /** The day a new Item starts on when added from the calendar. */
-const addingOn = ref<string>()
+const addingOn = ref<string>();
 function addOn(day?: string) {
-  addingOn.value = day
-  adding.value = true
+  addingOn.value = day;
+  adding.value = true;
 }
-const mode = ref<'list' | 'calendar'>('list')
-const tabs: Partial<Record<'list' | 'calendar', HTMLElement>> = {}
+const mode = ref<'list' | 'calendar'>('list');
+const tabs: Partial<Record<'list' | 'calendar', HTMLElement>> = {};
 /** Arrow keys move between the two tabs, as the tab pattern expects. */
 function switchMode() {
-  mode.value = mode.value === 'list' ? 'calendar' : 'list'
-  tabs[mode.value]?.focus()
+  mode.value = mode.value === 'list' ? 'calendar' : 'list';
+  tabs[mode.value]?.focus();
 }
-const openId = ref<string | null>(null)
-const openItem = computed(() => items.data.value?.find((i) => i.id === openId.value) ?? null)
+const openId = ref<string | null>(null);
+const openItem = computed(() => items.data.value?.find((i) => i.id === openId.value) ?? null);
 
 // A push Reminder opens the app at /?item=<id>: show that Item, then tidy the address. The copy saved
 // on the device may be older than the Item: until the fresh list is in, keep waiting for it.
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 watch(
   () => [route.query.item, items.data.value, items.isFetching.value] as const,
   ([id, list, fetching]) => {
-    if (typeof id !== 'string' || !list) return
-    const found = list.some((i) => i.id === id)
-    if (!found && fetching) return
-    if (found) openId.value = id
-    const { item: _opened, ...rest } = route.query
-    void router.replace({ query: rest })
+    if (typeof id !== 'string' || !list) return;
+    const found = list.some((i) => i.id === id);
+    if (!found && fetching) return;
+    if (found) openId.value = id;
+    const { item: _opened, ...rest } = route.query;
+    void router.replace({ query: rest });
   },
   { immediate: true },
-)
+);
 
-const all = computed(() => items.data.value ?? [])
+const all = computed(() => items.data.value ?? []);
 
 /**
  * Each Item with the Due date it is on today, whether it is Handled and whether it is Expired, worked
@@ -63,14 +63,14 @@ const all = computed(() => items.data.value ?? [])
 const rows = computed(() =>
   all.value
     .map((item) => {
-      const due = dueDateOf(item, today.value)
+      const due = dueDateOf(item, today.value);
       return {
         item,
         due,
         handled: handledNow(item, today.value, due),
         question: questionOf(item, nowLocal.value, due),
         expired: expiredNow(item, nowLocal.value),
-      }
+      };
     })
     .sort(
       (a, b) =>
@@ -78,85 +78,85 @@ const rows = computed(() =>
         (a.item.due_time ?? '99').localeCompare(b.item.due_time ?? '99') ||
         (a.item.finish_time ?? '99').localeCompare(b.item.finish_time ?? '99'),
     ),
-)
+);
 
 /** Expired Items, oldest first: the most recent sits right above Today. */
-const expired = computed(() => rows.value.filter((r) => r.expired))
+const expired = computed(() => rows.value.filter((r) => r.expired));
 
 // Expired sits right above Today and is always on the page, so scrolling up into it is plain
 // scrolling. The list opens at Today (the Expired rows are just out of sight above it); the top bar
 // stays pinned. "↑ Expired" glides to the newest Expired; "↓ Hide" glides back to Today.
-const pinned = ref<HTMLElement>()
-const expiredSection = ref<HTMLElement>()
-const listStart = ref<HTMLElement>()
-const smooth = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth')
-const pinnedHeight = () => pinned.value?.offsetHeight ?? 0
+const pinned = ref<HTMLElement>();
+const expiredSection = ref<HTMLElement>();
+const listStart = ref<HTMLElement>();
+const smooth = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');
+const pinnedHeight = () => pinned.value?.offsetHeight ?? 0;
 function showNewestExpired() {
-  expiredSection.value?.scrollIntoView({ block: 'end', behavior: smooth() })
+  expiredSection.value?.scrollIntoView({ block: 'end', behavior: smooth() });
 }
 function backToToday() {
-  if (!listStart.value) return
-  const top = listStart.value.getBoundingClientRect().top + window.scrollY - pinnedHeight()
-  window.scrollTo({ top, behavior: smooth() })
+  if (!listStart.value) return;
+  const top = listStart.value.getBoundingClientRect().top + window.scrollY - pinnedHeight();
+  window.scrollTo({ top, behavior: smooth() });
 }
 
 // The pinned bar's height, for the sticky section headers right under it.
-let pinnedWatch: ResizeObserver | undefined
+let pinnedWatch: ResizeObserver | undefined;
 // When the Expired rows grow or shrink (they first appear, one expires, one is deleted) while the
 // person is at or below Today, the page moves by as much, so what is on screen stays still. Done by
 // hand, the same in every browser (Safari has no scroll anchoring of its own).
-let expiredWatch: ResizeObserver | undefined
-let expiredHeight = 0
+let expiredWatch: ResizeObserver | undefined;
+let expiredHeight = 0;
 function followExpired(height: number) {
-  const section = expiredSection.value
-  const delta = height - expiredHeight
+  const section = expiredSection.value;
+  const delta = height - expiredHeight;
   if (section && delta) {
-    const bottomBefore = section.getBoundingClientRect().top + window.scrollY + expiredHeight
-    if (window.scrollY + pinnedHeight() >= bottomBefore - 1) window.scrollBy({ top: delta, behavior: 'instant' })
+    const bottomBefore = section.getBoundingClientRect().top + window.scrollY + expiredHeight;
+    if (window.scrollY + pinnedHeight() >= bottomBefore - 1) window.scrollBy({ top: delta, behavior: 'instant' });
   }
-  expiredHeight = height
+  expiredHeight = height;
 }
 watch(expiredSection, (section, before) => {
-  if (before) expiredWatch?.unobserve(before)
-  expiredHeight = 0
-  if (section) expiredWatch?.observe(section)
-})
+  if (before) expiredWatch?.unobserve(before);
+  expiredHeight = 0;
+  if (section) expiredWatch?.observe(section);
+});
 // back on the list from the calendar: at Today again
 watch(mode, async (m) => {
-  if (m !== 'list') return
-  window.scrollTo({ top: 0, behavior: 'instant' })
-})
+  if (m !== 'list') return;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+});
 onMounted(() => {
   // the browser's own anchoring would move the page a second time
-  document.documentElement.style.overflowAnchor = 'none'
+  document.documentElement.style.overflowAnchor = 'none';
   pinnedWatch = new ResizeObserver(() =>
     document.documentElement.style.setProperty('--list-top', `${pinnedHeight()}px`),
-  )
-  if (pinned.value) pinnedWatch.observe(pinned.value)
-  expiredWatch = new ResizeObserver((entries) => followExpired(entries.at(-1)!.target.getBoundingClientRect().height))
-  if (expiredSection.value) expiredWatch.observe(expiredSection.value)
-})
+  );
+  if (pinned.value) pinnedWatch.observe(pinned.value);
+  expiredWatch = new ResizeObserver((entries) => followExpired(entries.at(-1)!.target.getBoundingClientRect().height));
+  if (expiredSection.value) expiredWatch.observe(expiredSection.value);
+});
 onUnmounted(() => {
-  document.documentElement.style.overflowAnchor = ''
-  pinnedWatch?.disconnect()
-  expiredWatch?.disconnect()
-})
+  document.documentElement.style.overflowAnchor = '';
+  pinnedWatch?.disconnect();
+  expiredWatch?.disconnect();
+});
 
-const GROUPS: DashboardGroup[] = ['today', 'thisWeek', 'later']
+const GROUPS: DashboardGroup[] = ['today', 'thisWeek', 'later'];
 /** A section's header bar: it stays at the top while its rows scroll under it. */
-const GROUP_BAR = 'sticky top-[var(--list-top,0px)] z-[1] flex items-center justify-between bg-bg px-4 pt-5 pb-2'
-const GROUP_TITLE = 'text-[13px] leading-5 font-semibold tracking-wide text-muted uppercase'
+const GROUP_BAR = 'sticky top-[var(--list-top,0px)] z-[1] flex items-center justify-between bg-bg px-4 pt-5 pb-2';
+const GROUP_TITLE = 'text-[13px] leading-5 font-semibold tracking-wide text-muted uppercase';
 /**
  * "↑ Expired" and "↓ Hide" read like the header's title, on the same line; the negative margin gives
  * them a 44px tap area without making the bar taller.
  */
-const HEADER_BUTTON = `${GROUP_TITLE} -my-3 -mr-2 flex min-h-11 items-center gap-1 rounded-lg px-2 outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-accent`
+const HEADER_BUTTON = `${GROUP_TITLE} -my-3 -mr-2 flex min-h-11 items-center gap-1 rounded-lg px-2 outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-accent`;
 const groups = computed(() =>
   GROUPS.map((g) => ({
     key: g,
     rows: rows.value.filter((r) => !r.expired && dashboardGroup(r.due, today.value) === g),
   })).filter((g) => g.rows.length),
-)
+);
 </script>
 
 <template>

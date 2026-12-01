@@ -6,23 +6,23 @@ import {
   DropdownMenuRoot,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from 'reka-ui'
-import { useRouter } from 'vue-router'
-import { usePushOff } from '../push/pushOff'
-import { timeZoneDiffers } from '../settings/timeZoneCheck'
-import { useAuth } from '../stores/auth'
-import AvatarImage from './AvatarImage.vue'
+} from 'reka-ui';
+import { useRouter } from 'vue-router';
+import { usePushOff } from '../push/pushOff';
+import { timeZoneDiffers } from '../settings/timeZoneCheck';
+import { useAuth } from '../stores/auth';
+import AvatarImage from './AvatarImage.vue';
 
-const auth = useAuth()
-const router = useRouter()
-const pushOff = usePushOff()
+const auth = useAuth();
+const router = useRouter();
+const pushOff = usePushOff();
 
 async function logOut() {
-  await auth.logOut()
-  await router.replace('/login')
+  await auth.logOut();
+  await router.replace('/login');
 }
 
-const ITEM = 'cursor-pointer rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-bg'
+const ITEM = 'cursor-pointer rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-bg';
 </script>
 
 <template>

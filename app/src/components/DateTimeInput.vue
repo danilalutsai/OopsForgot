@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { type DateValue, parseDate } from '@internationalized/date'
-import { Calendar, ChevronLeft, ChevronRight, Clock } from '@lucide/vue'
+import { type DateValue, parseDate } from '@internationalized/date';
+import { Calendar, ChevronLeft, ChevronRight, Clock } from '@lucide/vue';
 import {
   CalendarCell,
   CalendarCellTrigger,
@@ -18,12 +18,12 @@ import {
   PopoverPortal,
   PopoverRoot,
   PopoverTrigger,
-} from 'reka-ui'
-import { computed, nextTick, ref, shallowRef, useAttrs, watch } from 'vue'
-import { formatTime } from '../format'
-import { INPUT } from '../items/ui'
-import { today } from '../today'
-import { firstDayOfWeek } from '../weekStart'
+} from 'reka-ui';
+import { computed, nextTick, ref, shallowRef, useAttrs, watch } from 'vue';
+import { formatTime } from '../format';
+import { INPUT } from '../items/ui';
+import { today } from '../today';
+import { firstDayOfWeek } from '../weekStart';
 
 /**
  * A date ("YYYY-MM-DD") or time ("HH:MM", 24-hour) field with the app's own picker instead of the
@@ -33,115 +33,115 @@ import { firstDayOfWeek } from '../weekStart'
  * the button. `min` and `max` limit dates; `step` (seconds, like an input's) sets the minute steps.
  * A time is saved once it is whole: when the minutes are picked or the picker closes.
  */
-defineOptions({ inheritAttrs: false })
+defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
-    type: 'date' | 'time'
-    placeholder: string
-    min?: string
-    max?: string
-    step?: number
-    clearable?: boolean
+    type: 'date' | 'time';
+    placeholder: string;
+    min?: string;
+    max?: string;
+    step?: number;
+    clearable?: boolean;
   }>(),
   { min: undefined, max: undefined, step: 300, clearable: true },
-)
-const value = defineModel<string>({ default: '' })
-const attrs = useAttrs()
+);
+const value = defineModel<string>({ default: '' });
+const attrs = useAttrs();
 /** The field's name; the button is read as the name and what it shows ("Event date, Choose a date"). */
-const label = computed(() => attrs['aria-label'] as string | undefined)
-const buttonAttrs = computed(() => ({ ...attrs, class: undefined, 'aria-label': undefined }))
-const open = ref(false)
-const language = () => navigator.language
+const label = computed(() => attrs['aria-label'] as string | undefined);
+const buttonAttrs = computed(() => ({ ...attrs, class: undefined, 'aria-label': undefined }));
+const open = ref(false);
+const language = () => navigator.language;
 
 /** "Tue, 24 Nov 2026" in the browser's own format; times are always 24-hour. */
 const shown = computed(() => {
-  if (!value.value) return ''
-  if (props.type === 'time') return formatTime(`${value.value}:00`)
+  if (!value.value) return '';
+  if (props.type === 'time') return formatTime(`${value.value}:00`);
   return new Date(`${value.value}T12:00:00Z`).toLocaleDateString(language(), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
-  })
-})
+  });
+});
 
 // ---- dates
 
-const parse = (date?: string) => (date ? parseDate(date) : undefined)
-const picked = computed(() => parse(value.value))
+const parse = (date?: string) => (date ? parseDate(date) : undefined);
+const picked = computed(() => parse(value.value));
 /** The month on show: the picked date's, else this month's (kept within min and max). */
-const month = shallowRef<DateValue>(parseDate(today.value))
-const weekStartsOn = computed(() => (firstDayOfWeek(language()) % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6)
+const month = shallowRef<DateValue>(parseDate(today.value));
+const weekStartsOn = computed(() => (firstDayOfWeek(language()) % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6);
 const todayAllowed = computed(
   () => (!props.min || today.value >= props.min) && (!props.max || today.value <= props.max),
-)
+);
 
 function pickDate(date: DateValue | undefined) {
-  if (!date) return
-  value.value = date.toString()
-  open.value = false
+  if (!date) return;
+  value.value = date.toString();
+  open.value = false;
 }
 
 // ---- times
 
-const pad = (n: number) => String(n).padStart(2, '0')
-const HOURS = Array.from({ length: 24 }, (_, h) => pad(h))
+const pad = (n: number) => String(n).padStart(2, '0');
+const HOURS = Array.from({ length: 24 }, (_, h) => pad(h));
 /** The time being picked, saved into the value when the minutes are picked or the picker closes. */
-const draft = ref('')
-const hour = computed(() => draft.value.slice(0, 2))
-const minute = computed(() => draft.value.slice(3, 5))
+const draft = ref('');
+const hour = computed(() => draft.value.slice(0, 2));
+const minute = computed(() => draft.value.slice(3, 5));
 /** Minutes in steps; a stored time between the steps still shows as picked. */
 const minutes = computed(() => {
-  const every = Math.max(1, Math.round(props.step / 60))
-  const list = Array.from({ length: Math.ceil(60 / every) }, (_, i) => pad(i * every))
-  if (minute.value && !list.includes(minute.value)) list.push(minute.value)
-  return list.sort()
-})
+  const every = Math.max(1, Math.round(props.step / 60));
+  const list = Array.from({ length: Math.ceil(60 / every) }, (_, i) => pad(i * every));
+  if (minute.value && !list.includes(minute.value)) list.push(minute.value);
+  return list.sort();
+});
 
 /** Picking the hour keeps the minutes (":00" when there were none); picking the minutes closes. */
 function pickHour(h: string) {
-  draft.value = `${h}:${minute.value || '00'}`
+  draft.value = `${h}:${minute.value || '00'}`;
 }
 function pickMinute(m: string) {
-  draft.value = `${hour.value || '12'}:${m}`
-  open.value = false
+  draft.value = `${hour.value || '12'}:${m}`;
+  open.value = false;
 }
 
-const columns = ref<HTMLElement[]>([])
+const columns = ref<HTMLElement[]>([]);
 watch(open, async (isOpen) => {
   if (props.type === 'time') {
-    if (isOpen) draft.value = value.value
-    else if (draft.value !== value.value) value.value = draft.value
+    if (isOpen) draft.value = value.value;
+    else if (draft.value !== value.value) value.value = draft.value;
   }
-  if (!isOpen) return
+  if (!isOpen) return;
   if (props.type === 'date') {
     const start =
-      picked.value ?? parse(todayAllowed.value ? today.value : (props.max ?? props.min)) ?? parse(today.value)!
-    month.value = start
-    return
+      picked.value ?? parse(todayAllowed.value ? today.value : (props.max ?? props.min)) ?? parse(today.value)!;
+    month.value = start;
+    return;
   }
   // the picked hour and minute start in view
-  await nextTick()
+  await nextTick();
   for (const column of columns.value) {
-    column.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'center' })
+    column.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'center' });
   }
-})
+});
 
 function clear() {
-  draft.value = value.value = ''
-  open.value = false
+  draft.value = value.value = '';
+  open.value = false;
 }
 
 const CELL =
   'flex h-9 w-9 items-center justify-center rounded-full text-sm outline-none hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent ' +
   'data-[today]:font-bold data-[today]:text-accent data-[outside-view]:text-muted ' +
   'data-[selected]:bg-accent data-[selected]:font-semibold data-[selected]:text-on-accent data-[selected]:hover:bg-accent ' +
-  'data-[disabled]:pointer-events-none data-[disabled]:opacity-30'
+  'data-[disabled]:pointer-events-none data-[disabled]:opacity-30';
 const OPTION =
   'w-full rounded-lg py-1.5 text-center text-sm tabular-nums outline-none hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent ' +
-  'aria-selected:bg-accent aria-selected:font-semibold aria-selected:text-on-accent aria-selected:hover:bg-accent'
-const FOOTER_BUTTON = 'rounded-lg px-2 py-1.5 text-sm font-semibold text-accent hover:bg-bg disabled:opacity-40'
+  'aria-selected:bg-accent aria-selected:font-semibold aria-selected:text-on-accent aria-selected:hover:bg-accent';
+const FOOTER_BUTTON = 'rounded-lg px-2 py-1.5 text-sm font-semibold text-accent hover:bg-bg disabled:opacity-40';
 </script>
 
 <template>

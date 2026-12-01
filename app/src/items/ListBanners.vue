@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Bell, BellOff } from '@lucide/vue'
-import { formatDateTime } from '../format'
-import { online } from '../online'
-import { keepPushOff, usePushOff } from '../push/pushOff'
+import { Bell, BellOff } from '@lucide/vue';
+import { formatDateTime } from '../format';
+import { online } from '../online';
+import { keepPushOff, usePushOff } from '../push/pushOff';
 
 /** Offline and "notifications are off" notes above the Events. */
-const props = defineProps<{ updatedAt: number }>()
-const pushOff = usePushOff()
-const lastUpdated = () => formatDateTime(props.updatedAt)
+const props = defineProps<{ updatedAt: number }>();
+const pushOff = usePushOff();
+const lastUpdated = () => formatDateTime(props.updatedAt);
 </script>
 
 <template>

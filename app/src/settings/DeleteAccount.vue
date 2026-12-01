@@ -8,71 +8,71 @@ import {
   AlertDialogRoot,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from 'reka-ui'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { INPUT } from '../items/ui'
-import { blockedOffline } from '../online'
-import { onBackFromAnotherSite } from '../safeNext'
-import { useAuth } from '../stores/auth'
-import { supabase } from '../supabase'
+} from 'reka-ui';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { INPUT } from '../items/ui';
+import { blockedOffline } from '../online';
+import { onBackFromAnotherSite } from '../safeNext';
+import { useAuth } from '../stores/auth';
+import { supabase } from '../supabase';
 
-const auth = useAuth()
-const router = useRouter()
-const route = useRoute()
-const open = ref(false)
-const password = ref('')
-const typed = ref('')
-const error = ref<string | null>(null)
-const busy = ref(false)
+const auth = useAuth();
+const router = useRouter();
+const route = useRoute();
+const open = ref(false);
+const password = ref('');
+const typed = ref('');
+const error = ref<string | null>(null);
+const busy = ref(false);
 
 watch(open, (isOpen) => {
-  if (!isOpen) return
-  password.value = typed.value = ''
-  error.value = null
-})
+  if (!isOpen) return;
+  password.value = typed.value = '';
+  error.value = null;
+});
 
 // A Google-only account has no password to type: the person signs in with Google again and
 // comes back here with the dialog open, and has a few minutes to finish.
-const BACK_FROM_GOOGLE = 'delete-account'
-let stop = () => {}
-onUnmounted(() => stop())
+const BACK_FROM_GOOGLE = 'delete-account';
+let stop = () => {};
+onUnmounted(() => stop());
 onMounted(() => {
-  stop = onBackFromAnotherSite(() => (busy.value = false))
-  if (route.query.then !== BACK_FROM_GOOGLE) return
-  void router.replace({ query: {} })
-  open.value = true
-})
+  stop = onBackFromAnotherSite(() => (busy.value = false));
+  if (route.query.then !== BACK_FROM_GOOGLE) return;
+  void router.replace({ query: {} });
+  open.value = true;
+});
 async function googleAgain() {
-  if (blockedOffline()) return
-  busy.value = true
-  const failed = await auth.signInWithGoogle(`${route.path}?then=${BACK_FROM_GOOGLE}`)
+  if (blockedOffline()) return;
+  busy.value = true;
+  const failed = await auth.signInWithGoogle(`${route.path}?then=${BACK_FROM_GOOGLE}`);
   if (failed) {
-    busy.value = false
-    error.value = 'auth.errors.google'
+    busy.value = false;
+    error.value = 'auth.errors.google';
   }
 }
 
 async function deleteAccount() {
-  if (blockedOffline()) return
-  if (typed.value !== 'DELETE') return (error.value = 'deleteAccount.errors.confirm')
-  busy.value = true
-  error.value = null
+  if (blockedOffline()) return;
+  if (typed.value !== 'DELETE') return (error.value = 'deleteAccount.errors.confirm');
+  busy.value = true;
+  error.value = null;
   const { error: failed } = await supabase.functions.invoke('delete-account', {
     body: { password: password.value, confirm: typed.value },
-  })
+  });
   if (failed) {
-    busy.value = false
-    const status = (failed as { context?: Response }).context?.status
+    busy.value = false;
+    const status = (failed as { context?: Response }).context?.status;
     if (status === 403)
-      error.value = auth.hasPassword ? 'deleteAccount.errors.password' : 'deleteAccount.errors.signInAgain'
-    else error.value = 'deleteAccount.errors.failed'
-    return
+      error.value = auth.hasPassword ? 'deleteAccount.errors.password' : 'deleteAccount.errors.signInAgain';
+    else error.value = 'deleteAccount.errors.failed';
+    return;
   }
   // the account is gone: clear this device too (saved copy, push, session)
-  await auth.logOut()
+  await auth.logOut();
   // told through page state, not the address, so a link can't fake it
-  await router.replace({ name: 'login', state: { accountDeleted: true } })
+  await router.replace({ name: 'login', state: { accountDeleted: true } });
 }
 </script>
 

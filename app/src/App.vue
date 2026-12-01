@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import { List, Wallet } from '@lucide/vue'
-import { computed } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
-import AppLogo from './components/AppLogo.vue'
-import ToastBar from './components/ToastBar.vue'
+import { List, Wallet } from '@lucide/vue';
+import { computed } from 'vue';
+import { RouterLink, RouterView, useRoute } from 'vue-router';
+import AppLogo from './components/AppLogo.vue';
+import ToastBar from './components/ToastBar.vue';
 
-const route = useRoute()
-const inApp = computed(() => !route.meta.public)
+const route = useRoute();
+const inApp = computed(() => !route.meta.public);
 
 const tabs = [
   // a checklist and a wallet
   { to: '/', label: 'nav.items', icon: List },
   { to: '/money', label: 'nav.money', icon: Wallet },
-]
+];
 // the current tab: accent colour, bold, and a bar along its top edge
-const TAB = 'relative flex flex-col items-center justify-center gap-0.5 font-medium text-text'
+const TAB = 'relative flex flex-col items-center justify-center gap-0.5 font-medium text-text';
 const TAB_ON =
-  '!font-bold !text-accent before:absolute before:inset-x-8 before:top-0 before:h-0.5 before:rounded-full before:bg-accent'
+  '!font-bold !text-accent before:absolute before:inset-x-8 before:top-0 before:h-0.5 before:rounded-full before:bg-accent';
 </script>
 
 <template>

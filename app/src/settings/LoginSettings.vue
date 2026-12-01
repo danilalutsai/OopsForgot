@@ -9,89 +9,89 @@ import {
   AlertDialogRoot,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from 'reka-ui'
-import type { AuthError } from '@supabase/supabase-js'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import SheetLine from '../items/SheetLine.vue'
-import { INPUT } from '../items/ui'
-import { blockedOffline } from '../online'
-import { onBackFromAnotherSite } from '../safeNext'
-import { useAuth } from '../stores/auth'
-import { useToasts } from '../stores/toasts'
-import { authErrorKey } from '../views/auth/errors'
+} from 'reka-ui';
+import type { AuthError } from '@supabase/supabase-js';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import SheetLine from '../items/SheetLine.vue';
+import { INPUT } from '../items/ui';
+import { blockedOffline } from '../online';
+import { onBackFromAnotherSite } from '../safeNext';
+import { useAuth } from '../stores/auth';
+import { useToasts } from '../stores/toasts';
+import { authErrorKey } from '../views/auth/errors';
 
 /** How the person logs in: email, password, Google, and logging out everywhere. */
-const props = defineProps<{ openLine: string | null }>()
-const emit = defineEmits<{ toggle: [line: string] }>()
+const props = defineProps<{ openLine: string | null }>();
+const emit = defineEmits<{ toggle: [line: string] }>();
 
-const auth = useAuth()
-const router = useRouter()
-const toasts = useToasts()
-const error = ref<string | null>(null)
-const busy = ref(false)
-const newEmail = ref('')
-const currentPassword = ref('')
-const newPassword = ref('')
+const auth = useAuth();
+const router = useRouter();
+const toasts = useToasts();
+const error = ref<string | null>(null);
+const busy = ref(false);
+const newEmail = ref('');
+const currentPassword = ref('');
+const newPassword = ref('');
 
 // a line opens clean
 watch(
   () => props.openLine,
   () => {
-    error.value = null
-    newEmail.value = currentPassword.value = newPassword.value = ''
+    error.value = null;
+    newEmail.value = currentPassword.value = newPassword.value = '';
   },
-)
+);
 
-let stop = () => {}
-onMounted(() => (stop = onBackFromAnotherSite(() => (busy.value = false))))
-onUnmounted(() => stop())
+let stop = () => {};
+onMounted(() => (stop = onBackFromAnotherSite(() => (busy.value = false))));
+onUnmounted(() => stop());
 
 /** Runs one change; returns whether it worked, showing the error otherwise. */
 async function run<E>(change: () => Promise<E | null>, errorKey: (e: E) => string) {
-  if (blockedOffline()) return false
-  error.value = null
-  busy.value = true
-  const failed = await change()
-  busy.value = false
-  if (failed) error.value = errorKey(failed)
-  return !failed
+  if (blockedOffline()) return false;
+  error.value = null;
+  busy.value = true;
+  const failed = await change();
+  busy.value = false;
+  if (failed) error.value = errorKey(failed);
+  return !failed;
 }
 
-const failed = () => 'login.errors.failed'
+const failed = () => 'login.errors.failed';
 
 async function saveEmail() {
-  const email = newEmail.value.trim()
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (error.value = 'login.errors.email')
+  const email = newEmail.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (error.value = 'login.errors.email');
   const ok = await run(
     () => auth.changeEmail(email),
     (e: AuthError) => authErrorKey(e, { sendsEmail: true }),
-  )
+  );
   if (ok) {
-    newEmail.value = ''
-    toasts.show('login.emailSent')
+    newEmail.value = '';
+    toasts.show('login.emailSent');
   }
 }
 
 /** Only when the server has said there is no password is none asked for; the server decides anyway. */
-const addingPassword = computed(() => auth.passwordOnServer === false)
+const addingPassword = computed(() => auth.passwordOnServer === false);
 const PASSWORD_ERRORS: Record<string, string> = {
   password: 'deleteAccount.errors.password',
   weak: 'auth.errors.weakPassword',
   same: 'login.errors.samePassword',
   'sign-in-again': 'login.errors.signInAgain',
-}
-const needsGoogleAgain = computed(() => error.value === PASSWORD_ERRORS['sign-in-again'])
+};
+const needsGoogleAgain = computed(() => error.value === PASSWORD_ERRORS['sign-in-again']);
 
 async function savePassword() {
-  if (newPassword.value.length < 8) return (error.value = 'auth.errors.weakPassword')
+  if (newPassword.value.length < 8) return (error.value = 'auth.errors.weakPassword');
   const ok = await run(
     () => auth.changePassword(newPassword.value, addingPassword.value ? undefined : currentPassword.value),
     (reason: string) => PASSWORD_ERRORS[reason] ?? failed(),
-  )
+  );
   if (ok) {
-    if (props.openLine === 'password') emit('toggle', 'password')
-    toasts.show('login.passwordSaved')
+    if (props.openLine === 'password') emit('toggle', 'password');
+    toasts.show('login.passwordSaved');
   }
 }
 
@@ -99,20 +99,20 @@ async function googleAgain() {
   await run(
     () => auth.signInWithGoogle('/account'),
     () => 'auth.errors.google',
-  )
+  );
 }
 
 async function connectGoogle() {
   // on success the browser is already leaving for Google
-  await run(() => auth.connectGoogle(), failed)
+  await run(() => auth.connectGoogle(), failed);
 }
 
 async function disconnectGoogle() {
-  if (await run(() => auth.disconnectGoogle(), failed)) toasts.show('login.googleDisconnected')
+  if (await run(() => auth.disconnectGoogle(), failed)) toasts.show('login.googleDisconnected');
 }
 
 async function logOutEverywhere() {
-  if (await run(() => auth.logOutEverywhere(), failed)) await router.replace({ name: 'login' })
+  if (await run(() => auth.logOutEverywhere(), failed)) await router.replace({ name: 'login' });
 }
 </script>
 

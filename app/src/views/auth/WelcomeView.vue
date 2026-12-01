@@ -1,41 +1,41 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import AuthCard from '../../components/AuthCard.vue'
-import TextField from '../../components/TextField.vue'
-import { safeNext } from '../../safeNext'
-import { useAuth } from '../../stores/auth'
-import { supabase } from '../../supabase'
+import { ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AuthCard from '../../components/AuthCard.vue';
+import TextField from '../../components/TextField.vue';
+import { safeNext } from '../../safeNext';
+import { useAuth } from '../../stores/auth';
+import { supabase } from '../../supabase';
 
 /** After a Google signup: the names Google gave, to check, and the 16+ confirmation only the person can give. */
-const auth = useAuth()
-const router = useRouter()
-const route = useRoute()
-const name = ref(auth.profile?.name ?? '')
-const surname = ref(auth.profile?.surname ?? '')
-const age = ref(false)
-const error = ref<string | null>(null)
-const busy = ref(false)
+const auth = useAuth();
+const router = useRouter();
+const route = useRoute();
+const name = ref(auth.profile?.name ?? '');
+const surname = ref(auth.profile?.surname ?? '');
+const age = ref(false);
+const error = ref<string | null>(null);
+const busy = ref(false);
 
 async function submit() {
-  error.value = null
-  if (!name.value.trim() || !surname.value.trim()) return (error.value = 'auth.errors.required')
-  if (!age.value) return (error.value = 'auth.errors.age')
-  busy.value = true
-  const failed = await auth.finishSignup(name.value, surname.value)
-  busy.value = false
-  if (failed) return (error.value = 'auth.errors.generic')
-  await router.replace(safeNext(route.query.next))
+  error.value = null;
+  if (!name.value.trim() || !surname.value.trim()) return (error.value = 'auth.errors.required');
+  if (!age.value) return (error.value = 'auth.errors.age');
+  busy.value = true;
+  const failed = await auth.finishSignup(name.value, surname.value);
+  busy.value = false;
+  if (failed) return (error.value = 'auth.errors.generic');
+  await router.replace(safeNext(route.query.next));
 }
 
 /** Under 16: the signup is removed at once, nothing of it kept. */
 async function notSixteen() {
-  busy.value = true
-  const { error: failed } = await supabase.functions.invoke('delete-account', { body: { confirm: 'DELETE' } })
-  busy.value = false
-  if (failed) return (error.value = 'auth.errors.generic')
-  await auth.logOut()
-  await router.replace({ name: 'login' })
+  busy.value = true;
+  const { error: failed } = await supabase.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+  busy.value = false;
+  if (failed) return (error.value = 'auth.errors.generic');
+  await auth.logOut();
+  await router.replace({ name: 'login' });
 }
 </script>
 

@@ -1,33 +1,33 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import AuthCard from '../../components/AuthCard.vue'
-import GoogleButton from '../../components/GoogleButton.vue'
-import TextField from '../../components/TextField.vue'
-import { useAuth } from '../../stores/auth'
-import { safeNext } from '../../safeNext'
-import { authErrorKey, takeLinkError } from './errors'
+import { ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AuthCard from '../../components/AuthCard.vue';
+import GoogleButton from '../../components/GoogleButton.vue';
+import TextField from '../../components/TextField.vue';
+import { useAuth } from '../../stores/auth';
+import { safeNext } from '../../safeNext';
+import { authErrorKey, takeLinkError } from './errors';
 
-const auth = useAuth()
-const router = useRouter()
-const route = useRoute()
+const auth = useAuth();
+const router = useRouter();
+const route = useRoute();
 /** Set by Delete account through page state; cleared once the person tries to log in. */
-const accountDeleted = ref(!!(history.state as { accountDeleted?: boolean } | null)?.accountDeleted)
-const email = ref('')
-const password = ref('')
+const accountDeleted = ref(!!(history.state as { accountDeleted?: boolean } | null)?.accountDeleted);
+const email = ref('');
+const password = ref('');
 // an expired sign-up link sends the person here with the reason in the address
-const error = ref<string | null>(takeLinkError())
-const busy = ref(false)
+const error = ref<string | null>(takeLinkError());
+const busy = ref(false);
 
 async function submit() {
-  accountDeleted.value = false
-  error.value = null
-  busy.value = true
-  const failed = await auth.logIn(email.value.trim(), password.value)
-  busy.value = false
-  if (failed) error.value = authErrorKey(failed)
+  accountDeleted.value = false;
+  error.value = null;
+  busy.value = true;
+  const failed = await auth.logIn(email.value.trim(), password.value);
+  busy.value = false;
+  if (failed) error.value = authErrorKey(failed);
   else {
-    await router.replace(safeNext(route.query.next))
+    await router.replace(safeNext(route.query.next));
   }
 }
 </script>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-defineProps<{ label: string; type?: string; autocomplete?: string; hint?: string }>()
-const model = defineModel<string>({ required: true })
+defineProps<{ label: string; type?: string; autocomplete?: string; hint?: string }>();
+const model = defineModel<string>({ required: true });
 </script>
 
 <template>

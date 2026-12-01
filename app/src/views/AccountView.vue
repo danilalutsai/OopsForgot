@@ -1,68 +1,68 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import AvatarImage from '../components/AvatarImage.vue'
-import PageHeader from '../components/PageHeader.vue'
-import SheetLine from '../items/SheetLine.vue'
-import { INPUT, SECTION_TITLE } from '../items/ui'
-import { blockedOffline } from '../online'
-import DeleteAccount from '../settings/DeleteAccount.vue'
-import LoginSettings from '../settings/LoginSettings.vue'
-import { removePhoto, squarePhoto, uploadPhoto } from '../settings/photo'
-import { useProfileSave } from '../settings/profileSave'
-import { useAuth } from '../stores/auth'
+import { computed, ref, watch } from 'vue';
+import AvatarImage from '../components/AvatarImage.vue';
+import PageHeader from '../components/PageHeader.vue';
+import SheetLine from '../items/SheetLine.vue';
+import { INPUT, SECTION_TITLE } from '../items/ui';
+import { blockedOffline } from '../online';
+import DeleteAccount from '../settings/DeleteAccount.vue';
+import LoginSettings from '../settings/LoginSettings.vue';
+import { removePhoto, squarePhoto, uploadPhoto } from '../settings/photo';
+import { useProfileSave } from '../settings/profileSave';
+import { useAuth } from '../stores/auth';
 
 /** The person's account: profile, how they log in, and deleting it. */
-const auth = useAuth()
-const openLine = ref<string | null>(null)
-const { error, busy, save } = useProfileSave(openLine)
-const toggle = (line: string) => (openLine.value = openLine.value === line ? null : line)
+const auth = useAuth();
+const openLine = ref<string | null>(null);
+const { error, busy, save } = useProfileSave(openLine);
+const toggle = (line: string) => (openLine.value = openLine.value === line ? null : line);
 
-const profile = computed(() => auth.profile)
-const name = ref('')
-const surname = ref('')
+const profile = computed(() => auth.profile);
+const name = ref('');
+const surname = ref('');
 // Fill the name fields once the profile arrives (opening the page directly loads it after this page).
 watch(
   () => [profile.value?.name, profile.value?.surname],
   ([n, s]) => {
-    name.value = n ?? ''
-    surname.value = s ?? ''
+    name.value = n ?? '';
+    surname.value = s ?? '';
   },
   { immediate: true },
-)
+);
 
 function saveName() {
-  if (!name.value.trim() || !surname.value.trim()) return (error.value = 'auth.errors.required')
-  void save({ name: name.value.trim(), surname: surname.value.trim() })
+  if (!name.value.trim() || !surname.value.trim()) return (error.value = 'auth.errors.required');
+  void save({ name: name.value.trim(), surname: surname.value.trim() });
 }
 
-const photoInput = ref<HTMLInputElement>()
+const photoInput = ref<HTMLInputElement>();
 async function pickPhoto(e: Event) {
-  if (blockedOffline()) return
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file || !auth.session) return
+  if (blockedOffline()) return;
+  const file = (e.target as HTMLInputElement).files?.[0];
+  if (!file || !auth.session) return;
   try {
-    busy.value = true
-    const oldPath = profile.value?.photo_path ?? null
-    const path = await uploadPhoto(auth.session.user.id, await squarePhoto(file))
+    busy.value = true;
+    const oldPath = profile.value?.photo_path ?? null;
+    const path = await uploadPhoto(auth.session.user.id, await squarePhoto(file));
     // Point the profile at the new photo first; only then is the old one safe to remove.
     if (await save({ photo_path: path })) {
-      if (oldPath) await removePhoto(oldPath)
+      if (oldPath) await removePhoto(oldPath);
     } else {
-      await removePhoto(path)
+      await removePhoto(path);
     }
   } catch {
-    error.value = 'settings.photoError'
+    error.value = 'settings.photoError';
   } finally {
-    busy.value = false
-    if (photoInput.value) photoInput.value.value = ''
+    busy.value = false;
+    if (photoInput.value) photoInput.value.value = '';
   }
 }
 /** Removing any photo, their own or Google's, leaves the initials. */
 async function dropPhoto() {
-  if (blockedOffline()) return
-  const path = profile.value?.photo_path
+  if (blockedOffline()) return;
+  const path = profile.value?.photo_path;
   if (await save({ photo_path: null, google_photo_hidden: true })) {
-    if (path) await removePhoto(path)
+    if (path) await removePhoto(path);
   }
 }
 </script>

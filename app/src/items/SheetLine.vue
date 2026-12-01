@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { heightTransition } from '../motion'
+import { heightTransition } from '../motion';
 
-defineProps<{ label: string; value: string; open: boolean }>()
-defineEmits<{ toggle: [] }>()
+defineProps<{ label: string; value: string; open: boolean }>();
+defineEmits<{ toggle: [] }>();
 </script>
 
 <template>

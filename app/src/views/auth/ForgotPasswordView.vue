@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import AuthCard from '../../components/AuthCard.vue'
-import TextField from '../../components/TextField.vue'
-import { useAuth } from '../../stores/auth'
-import { authErrorKey } from './errors'
+import { ref } from 'vue';
+import AuthCard from '../../components/AuthCard.vue';
+import TextField from '../../components/TextField.vue';
+import { useAuth } from '../../stores/auth';
+import { authErrorKey } from './errors';
 
-const auth = useAuth()
-const email = ref('')
-const sent = ref(false)
-const error = ref<string | null>(null)
-const busy = ref(false)
+const auth = useAuth();
+const email = ref('');
+const sent = ref(false);
+const error = ref<string | null>(null);
+const busy = ref(false);
 
 async function submit() {
-  if (busy.value) return
-  busy.value = true
-  const failed = await auth.sendPasswordReset(email.value.trim())
-  busy.value = false
-  error.value = failed ? authErrorKey(failed, { sendsEmail: true }) : null
-  sent.value = !failed
+  if (busy.value) return;
+  busy.value = true;
+  const failed = await auth.sendPasswordReset(email.value.trim());
+  busy.value = false;
+  error.value = failed ? authErrorKey(failed, { sendsEmail: true }) : null;
+  sent.value = !failed;
 }
 </script>
 

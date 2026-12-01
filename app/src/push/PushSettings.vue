@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { formatDate } from '../format'
-import { blockedOffline } from '../online'
-import { todayIn } from '@oopsforgot/shared'
-import { timeZone, today } from '../today'
+import { onMounted, ref } from 'vue';
+import { formatDate } from '../format';
+import { blockedOffline } from '../online';
+import { todayIn } from '@oopsforgot/shared';
+import { timeZone, today } from '../today';
 import {
   pushSupport,
   sendTestNotification,
@@ -11,57 +11,57 @@ import {
   useRemoveDevice,
   usePushDevices,
   useTurnOnPush,
-} from './devices'
-import { forgetKeepPushOff } from './pushOff'
+} from './devices';
+import { forgetKeepPushOff } from './pushOff';
 
-const devices = usePushDevices()
-const turnOn = useTurnOnPush()
-const remove = useRemoveDevice()
-const support = ref(pushSupport())
-const here = ref<string | null>(null)
-const problem = ref<string | null>(null)
+const devices = usePushDevices();
+const turnOn = useTurnOnPush();
+const remove = useRemoveDevice();
+const support = ref(pushSupport());
+const here = ref<string | null>(null);
+const problem = ref<string | null>(null);
 /** Said only once the device is saved on the server, or after a test notification. */
-const news = ref<string | null>(null)
-const testing = ref(false)
+const news = ref<string | null>(null);
+const testing = ref(false);
 /** A test notification rests for a minute (the server holds the same limit). */
-const testResting = ref(false)
+const testResting = ref(false);
 const PROBLEMS: Record<string, string> = {
   denied: 'push.denied',
   serviceBlocked: 'push.serviceBlocked',
   save: 'push.saveFailed',
-}
-const setUp = !!import.meta.env.VITE_VAPID_PUBLIC_KEY
+};
+const setUp = !!import.meta.env.VITE_VAPID_PUBLIC_KEY;
 
-onMounted(async () => (here.value = await thisDeviceEndpoint()))
+onMounted(async () => (here.value = await thisDeviceEndpoint()));
 
 async function enable() {
-  if (blockedOffline()) return
-  problem.value = news.value = null
+  if (blockedOffline()) return;
+  problem.value = news.value = null;
   try {
-    await turnOn.mutateAsync()
-    forgetKeepPushOff()
-    here.value = await thisDeviceEndpoint()
-    news.value = 'push.on'
+    await turnOn.mutateAsync();
+    forgetKeepPushOff();
+    here.value = await thisDeviceEndpoint();
+    news.value = 'push.on';
   } catch (e) {
-    support.value = pushSupport()
-    problem.value = PROBLEMS[(e as Error).message] ?? 'push.failed'
+    support.value = pushSupport();
+    problem.value = PROBLEMS[(e as Error).message] ?? 'push.failed';
   }
 }
 
 async function test() {
-  if (blockedOffline()) return
-  problem.value = news.value = null
-  testing.value = true
-  const why = await sendTestNotification()
-  testing.value = false
+  if (blockedOffline()) return;
+  problem.value = news.value = null;
+  testing.value = true;
+  const why = await sendTestNotification();
+  testing.value = false;
   if (why === null || why === 'tooSoon') {
-    testResting.value = true
-    setTimeout(() => (testResting.value = false), 60_000)
+    testResting.value = true;
+    setTimeout(() => (testResting.value = false), 60_000);
   }
-  if (why === null) news.value = 'push.testSent'
-  else problem.value = `push.test.${why}`
+  if (why === null) news.value = 'push.testSent';
+  else problem.value = `push.test.${why}`;
 }
-const thisDeviceOn = () => !!here.value && !!devices.data.value?.some((d) => d.endpoint === here.value)
+const thisDeviceOn = () => !!here.value && !!devices.data.value?.some((d) => d.endpoint === here.value);
 </script>
 
 <template>

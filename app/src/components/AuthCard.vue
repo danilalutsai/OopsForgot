@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import AppLogo from './AppLogo.vue'
+import AppLogo from './AppLogo.vue';
 
-defineProps<{ title: string }>()
+defineProps<{ title: string }>();
 </script>
 
 <template>

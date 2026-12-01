@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { watch } from 'vue'
-import DateTimeInput from '../components/DateTimeInput.vue'
+import { watch } from 'vue';
+import DateTimeInput from '../components/DateTimeInput.vue';
 
 /**
  * Start and Finish time, stacked. No Start means all day; a Finish needs a Start, and "All day"
  * takes both away.
  */
-defineProps<{ hintId?: string }>()
-const start = defineModel<string>('start', { required: true })
-const finish = defineModel<string>('finish', { required: true })
+defineProps<{ hintId?: string }>();
+const start = defineModel<string>('start', { required: true });
+const finish = defineModel<string>('finish', { required: true });
 
 // no Finish without a Start
 watch(start, (value) => {
-  if (!value) finish.value = ''
-})
+  if (!value) finish.value = '';
+});
 </script>
 
 <template>

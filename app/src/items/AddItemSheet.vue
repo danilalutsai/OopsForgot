@@ -6,64 +6,64 @@ import {
   parseAmount,
   type Recurrence,
   type ReminderOffset,
-} from '@oopsforgot/shared'
-import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
-import { computed, ref, watch } from 'vue'
-import { blockedOffline } from '../online'
-import { useAddItem } from './api'
-import ToastBar from '../components/ToastBar.vue'
-import CategoryChips from './CategoryChips.vue'
-import { fittingReminders } from './reminderFit'
-import ReminderChips from './ReminderChips.vue'
-import RepeatPicker from './RepeatPicker.vue'
-import { INPUT as input } from './ui'
-import DateTimeInput from '../components/DateTimeInput.vue'
-import { finishAfterStart } from './times'
-import TimeRange from './TimeRange.vue'
-import { useSheetDrag } from './sheetDrag'
+} from '@oopsforgot/shared';
+import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
+import { computed, ref, watch } from 'vue';
+import { blockedOffline } from '../online';
+import { useAddItem } from './api';
+import ToastBar from '../components/ToastBar.vue';
+import CategoryChips from './CategoryChips.vue';
+import { fittingReminders } from './reminderFit';
+import ReminderChips from './ReminderChips.vue';
+import RepeatPicker from './RepeatPicker.vue';
+import { INPUT as input } from './ui';
+import DateTimeInput from '../components/DateTimeInput.vue';
+import { finishAfterStart } from './times';
+import TimeRange from './TimeRange.vue';
+import { useSheetDrag } from './sheetDrag';
 
-const open = defineModel<boolean>('open', { required: true })
+const open = defineModel<boolean>('open', { required: true });
 /** A Due date to start with, as when adding from a calendar day. */
-const props = defineProps<{ date?: string }>()
-const emit = defineEmits<{ saved: [] }>()
+const props = defineProps<{ date?: string }>();
+const emit = defineEmits<{ saved: [] }>();
 
-const name = ref('')
-const category = ref<Category | null>(null)
-const dueDate = ref('')
-const dueTime = ref('')
-const finishTime = ref('')
-const recurrence = ref<Recurrence | null | undefined>(null)
-const price = ref('')
-const notes = ref('')
-const reminders = ref<ReminderOffset[]>([...DEFAULT_REMINDERS])
-const errors = ref<string[]>([])
-const session = ref(0)
-const add = useAddItem()
-const numberWarning = computed(() => looksLikeFullNumber(notes.value))
+const name = ref('');
+const category = ref<Category | null>(null);
+const dueDate = ref('');
+const dueTime = ref('');
+const finishTime = ref('');
+const recurrence = ref<Recurrence | null | undefined>(null);
+const price = ref('');
+const notes = ref('');
+const reminders = ref<ReminderOffset[]>([...DEFAULT_REMINDERS]);
+const errors = ref<string[]>([]);
+const session = ref(0);
+const add = useAddItem();
+const numberWarning = computed(() => looksLikeFullNumber(notes.value));
 
 /** The sheet stays open while a save is in flight, so it can't close a newer sheet when it finishes. */
 function setOpen(next: boolean) {
-  if (!next && add.isPending.value) return
-  open.value = next
+  if (!next && add.isPending.value) return;
+  open.value = next;
 }
 
 watch(open, (isOpen) => {
-  if (!isOpen) return
-  name.value = dueTime.value = finishTime.value = price.value = notes.value = ''
-  dueDate.value = props.date ?? ''
-  category.value = null
-  recurrence.value = null
-  reminders.value = [...DEFAULT_REMINDERS]
-  errors.value = []
-  session.value++
-})
+  if (!isOpen) return;
+  name.value = dueTime.value = finishTime.value = price.value = notes.value = '';
+  dueDate.value = props.date ?? '';
+  category.value = null;
+  recurrence.value = null;
+  reminders.value = [...DEFAULT_REMINDERS];
+  errors.value = [];
+  session.value++;
+});
 
 /** Dragging the sheet down closes it, like Cancel. */
-const drag = useSheetDrag(() => setOpen(false))
+const drag = useSheetDrag(() => setOpen(false));
 
 async function save() {
-  if (blockedOffline()) return
-  const priceCents = price.value.trim() ? parseAmount(price.value) : null
+  if (blockedOffline()) return;
+  const priceCents = price.value.trim() ? parseAmount(price.value) : null;
   errors.value = [
     !name.value.trim() && 'name',
     !category.value && 'category',
@@ -71,8 +71,8 @@ async function save() {
     !finishAfterStart(dueTime.value, finishTime.value) && 'finish',
     price.value.trim() && priceCents === null && 'price',
     recurrence.value === undefined && 'every',
-  ].filter((e): e is string => !!e)
-  if (errors.value.length) return
+  ].filter((e): e is string => !!e);
+  if (errors.value.length) return;
   try {
     await add.mutateAsync({
       name: name.value.trim(),
@@ -89,11 +89,11 @@ async function save() {
         dueTime: dueTime.value || null,
         recurrence: recurrence.value ?? null,
       }),
-    })
-    open.value = false
-    emit('saved')
+    });
+    open.value = false;
+    emit('saved');
   } catch {
-    errors.value = ['save']
+    errors.value = ['save'];
   }
 }
 </script>

@@ -1,6 +1,6 @@
 /** Where to go after logging in: only a page inside the app, never another site. */
 export function safeNext(next: unknown): string {
-  return typeof next === 'string' && /^\/(?![/\\])/.test(next) ? next : '/'
+  return typeof next === 'string' && /^\/(?![/\\])/.test(next) ? next : '/';
 }
 
 /**
@@ -8,7 +8,7 @@ export function safeNext(next: unknown): string {
  * the browser may show the page exactly as it was left, mid-click.
  */
 export function onBackFromAnotherSite(reset: () => void) {
-  const handler = (e: PageTransitionEvent) => e.persisted && reset()
-  window.addEventListener('pageshow', handler)
-  return () => window.removeEventListener('pageshow', handler)
+  const handler = (e: PageTransitionEvent) => e.persisted && reset();
+  window.addEventListener('pageshow', handler);
+  return () => window.removeEventListener('pageshow', handler);
 }

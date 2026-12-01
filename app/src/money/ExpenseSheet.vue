@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CATEGORIES, type Category, parseAmount } from '@oopsforgot/shared'
+import { CATEGORIES, type Category, parseAmount } from '@oopsforgot/shared';
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -14,92 +14,92 @@ import {
   DialogPortal,
   DialogRoot,
   DialogTitle,
-} from 'reka-ui'
-import { ref, watch } from 'vue'
-import ToastBar from '../components/ToastBar.vue'
-import CategoryChips from '../items/CategoryChips.vue'
-import { INPUT } from '../items/ui'
-import { blockedOffline } from '../online'
-import { useToasts } from '../stores/toasts'
-import { today } from '../today'
-import { type Expense, useAddExpense, useDeleteExpense, useUpdateExpense } from './api'
-import DateTimeInput from '../components/DateTimeInput.vue'
-import { useSheetDrag } from '../items/sheetDrag'
+} from 'reka-ui';
+import { ref, watch } from 'vue';
+import ToastBar from '../components/ToastBar.vue';
+import CategoryChips from '../items/CategoryChips.vue';
+import { INPUT } from '../items/ui';
+import { blockedOffline } from '../online';
+import { useToasts } from '../stores/toasts';
+import { today } from '../today';
+import { type Expense, useAddExpense, useDeleteExpense, useUpdateExpense } from './api';
+import DateTimeInput from '../components/DateTimeInput.vue';
+import { useSheetDrag } from '../items/sheetDrag';
 
 const props = defineProps<{
   /** the Expense to edit, or null to add one */
-  expense: Expense | null
+  expense: Expense | null;
   /** where a new Expense starts: a date and (when a Category is picked) that Category */
-  startDate: string
-  startCategory: Category | null
+  startDate: string;
+  startCategory: Category | null;
   /** the first day of the month the account was created: Money can't go back further */
-  minDate: string
-}>()
-const open = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ saved: [date: string] }>()
+  minDate: string;
+}>();
+const open = defineModel<boolean>('open', { required: true });
+const emit = defineEmits<{ saved: [date: string] }>();
 
 /** Free trials never cost anything, so they never hold Expenses. */
-const OPTIONS = CATEGORIES.filter((c) => c !== 'free_trials')
+const OPTIONS = CATEGORIES.filter((c) => c !== 'free_trials');
 
-const amount = ref('')
-const category = ref<Category | null>(null)
-const date = ref('')
-const description = ref('')
-const errors = ref<string[]>([])
-const confirmingDelete = ref(false)
-const add = useAddExpense()
-const update = useUpdateExpense()
-const remove = useDeleteExpense()
-const toasts = useToasts()
+const amount = ref('');
+const category = ref<Category | null>(null);
+const date = ref('');
+const description = ref('');
+const errors = ref<string[]>([]);
+const confirmingDelete = ref(false);
+const add = useAddExpense();
+const update = useUpdateExpense();
+const remove = useDeleteExpense();
+const toasts = useToasts();
 
 watch(open, (isOpen) => {
-  if (!isOpen) return
-  const e = props.expense
-  amount.value = e ? (e.amount_cents / 100).toFixed(2) : ''
-  category.value = e?.category ?? props.startCategory
-  date.value = e?.date ?? props.startDate
-  description.value = e?.description ?? ''
-  errors.value = []
-})
+  if (!isOpen) return;
+  const e = props.expense;
+  amount.value = e ? (e.amount_cents / 100).toFixed(2) : '';
+  category.value = e?.category ?? props.startCategory;
+  date.value = e?.date ?? props.startDate;
+  description.value = e?.description ?? '';
+  errors.value = [];
+});
 
-const pending = () => add.isPending.value || update.isPending.value || remove.isPending.value
+const pending = () => add.isPending.value || update.isPending.value || remove.isPending.value;
 /** Dragging the sheet down by its top bar closes it, like Cancel (not while saving). */
-const drag = useSheetDrag(() => (open.value = false), pending)
+const drag = useSheetDrag(() => (open.value = false), pending);
 
 async function save() {
-  if (blockedOffline()) return
-  const cents = parseAmount(amount.value)
+  if (blockedOffline()) return;
+  const cents = parseAmount(amount.value);
   errors.value = [
     cents === null && 'amount',
     !category.value && 'category',
     (!date.value || date.value > today.value || date.value < props.minDate) && 'date',
-  ].filter((e): e is string => !!e)
-  if (errors.value.length) return
+  ].filter((e): e is string => !!e);
+  if (errors.value.length) return;
   const input = {
     amount_cents: cents!,
     category: category.value!,
     date: date.value,
     description: description.value.trim(),
-  }
+  };
   try {
-    if (props.expense) await update.mutateAsync({ id: props.expense.id, ...input })
-    else await add.mutateAsync(input)
-    open.value = false
-    toasts.show('money.sheet.saved')
-    emit('saved', input.date)
+    if (props.expense) await update.mutateAsync({ id: props.expense.id, ...input });
+    else await add.mutateAsync(input);
+    open.value = false;
+    toasts.show('money.sheet.saved');
+    emit('saved', input.date);
   } catch {
-    errors.value = ['save']
+    errors.value = ['save'];
   }
 }
 
 async function confirmDelete() {
-  if (!props.expense || blockedOffline()) return
+  if (!props.expense || blockedOffline()) return;
   try {
-    await remove.mutateAsync(props.expense.id)
-    open.value = false
-    toasts.show('money.sheet.deleted')
+    await remove.mutateAsync(props.expense.id);
+    open.value = false;
+    toasts.show('money.sheet.deleted');
   } catch {
-    errors.value = ['delete']
+    errors.value = ['delete'];
   }
 }
 </script>

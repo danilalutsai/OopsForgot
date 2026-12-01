@@ -1,35 +1,35 @@
 <script setup lang="ts">
-import type { Category } from '@oopsforgot/shared'
-import { computed } from 'vue'
-import { CATEGORY_COLORS } from './colors'
+import type { Category } from '@oopsforgot/shared';
+import { computed } from 'vue';
+import { CATEGORY_COLORS } from './colors';
 
 const props = defineProps<{
-  parts: { category: Category; cents: number }[]
-  selected: Category | null
-  label: string
+  parts: { category: Category; cents: number }[];
+  selected: Category | null;
+  label: string;
   /** bills still due later this month, shown as a grey part after the spent ones */
-  coming?: number
-}>()
-defineEmits<{ pick: [category: Category] }>()
+  coming?: number;
+}>();
+defineEmits<{ pick: [category: Category] }>();
 
-const R = 70
-const C = 2 * Math.PI * R
+const R = 70;
+const C = 2 * Math.PI * R;
 /** One arc per Category, in order around the ring, starting at the top. */
-const total = computed(() => props.parts.reduce((s, p) => s + p.cents, 0) + (props.coming ?? 0))
+const total = computed(() => props.parts.reduce((s, p) => s + p.cents, 0) + (props.coming ?? 0));
 const arcs = computed(() => {
-  let start = 0
+  let start = 0;
   return props.parts.map((p) => {
-    const length = total.value ? (p.cents / total.value) * C : 0
-    const arc = { ...p, dash: `${Math.max(0, length - 2)} ${C}`, offset: -start }
-    start += length
-    return arc
-  })
-})
+    const length = total.value ? (p.cents / total.value) * C : 0;
+    const arc = { ...p, dash: `${Math.max(0, length - 2)} ${C}`, offset: -start };
+    start += length;
+    return arc;
+  });
+});
 const comingArc = computed(() => {
-  if (!props.coming || !total.value) return null
-  const start = (1 - props.coming / total.value) * C
-  return { dash: `${Math.max(0, C - start - 2)} ${C}`, offset: -start }
-})
+  if (!props.coming || !total.value) return null;
+  const start = (1 - props.coming / total.value) * C;
+  return { dash: `${Math.max(0, C - start - 2)} ${C}`, offset: -start };
+});
 </script>
 
 <template>

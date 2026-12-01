@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { Category } from '@oopsforgot/shared'
-import { Car, CreditCard, Hourglass, House, IdCard, Pin, Plane, Repeat, ShoppingBag, Stethoscope } from '@lucide/vue'
+import type { Category } from '@oopsforgot/shared';
+import { Car, CreditCard, Hourglass, House, IdCard, Pin, Plane, Repeat, ShoppingBag, Stethoscope } from '@lucide/vue';
 
 /** A Category's line icon. Decoration only: the Category's name is always shown or read beside it. */
-withDefaults(defineProps<{ category: Category; size?: number }>(), { size: 20 })
+withDefaults(defineProps<{ category: Category; size?: number }>(), { size: 20 });
 
 const ICONS = {
   documents: IdCard,
@@ -16,7 +16,7 @@ const ICONS = {
   purchases: ShoppingBag,
   travel: Plane,
   other: Pin,
-} satisfies Record<Category, unknown>
+} satisfies Record<Category, unknown>;
 </script>
 
 <template>

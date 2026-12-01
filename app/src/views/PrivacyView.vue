@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import AppLogo from '../components/AppLogo.vue'
-import { CONTACT_EMAIL as contact } from '../contact'
+import AppLogo from '../components/AppLogo.vue';
+import { CONTACT_EMAIL as contact } from '../contact';
 
-const owner = 'Danila Lutsai'
-const sections = ['who', 'what', 'why', 'where', 'howLong', 'rights'] as const
+const owner = 'Danila Lutsai';
+const sections = ['who', 'what', 'why', 'where', 'howLong', 'rights'] as const;
 </script>
 
 <template>

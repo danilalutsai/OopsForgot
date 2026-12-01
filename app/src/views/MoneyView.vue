@@ -1,48 +1,48 @@
 <script setup lang="ts">
-import { addDays, type Category, monthTotals, shiftMonth, stillComing, todayIn } from '@oopsforgot/shared'
-import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue'
-import CategoryIcon from '../components/CategoryIcon.vue'
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import TopBar from '../components/TopBar.vue'
-import { formatDate, formatMoney, formatMonth } from '../format'
-import { recurrenceOf, useItems } from '../items/api'
-import { type Expense, useExpenses } from '../money/api'
-import { CATEGORY_COLORS } from '../money/colors'
-import ExpenseSheet from '../money/ExpenseSheet.vue'
-import RingChart from '../money/RingChart.vue'
-import { useAuth } from '../stores/auth'
-import { currency, timeZone, today } from '../today'
+import { addDays, type Category, monthTotals, shiftMonth, stillComing, todayIn } from '@oopsforgot/shared';
+import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue';
+import CategoryIcon from '../components/CategoryIcon.vue';
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+import TopBar from '../components/TopBar.vue';
+import { formatDate, formatMoney, formatMonth } from '../format';
+import { recurrenceOf, useItems } from '../items/api';
+import { type Expense, useExpenses } from '../money/api';
+import { CATEGORY_COLORS } from '../money/colors';
+import ExpenseSheet from '../money/ExpenseSheet.vue';
+import RingChart from '../money/RingChart.vue';
+import { useAuth } from '../stores/auth';
+import { currency, timeZone, today } from '../today';
 
-const auth = useAuth()
-const expenses = useExpenses()
-const items = useItems()
-const router = useRouter()
-const { t } = useI18n()
+const auth = useAuth();
+const expenses = useExpenses();
+const items = useItems();
+const router = useRouter();
+const { t } = useI18n();
 
-const thisMonth = computed(() => today.value.slice(0, 7))
+const thisMonth = computed(() => today.value.slice(0, 7));
 /** The month the account was created: the furthest back the arrows go. */
 const firstMonth = computed(() => {
-  const created = auth.session?.user.created_at
-  return created ? todayIn(timeZone.value, new Date(created)).slice(0, 7) : thisMonth.value
-})
-const month = ref(thisMonth.value)
-const filter = ref<Category | null>(null)
+  const created = auth.session?.user.created_at;
+  return created ? todayIn(timeZone.value, new Date(created)).slice(0, 7) : thisMonth.value;
+});
+const month = ref(thisMonth.value);
+const filter = ref<Category | null>(null);
 
 // a new month shows everything again
-watch(month, () => (filter.value = null))
+watch(month, () => (filter.value = null));
 
-const monthName = formatMonth
+const monthName = formatMonth;
 
-const totals = computed(() => monthTotals(expenses.data.value ?? [], month.value))
+const totals = computed(() => monthTotals(expenses.data.value ?? [], month.value));
 // a filter on a Category that no longer has spending this month (last one deleted or moved) is dropped
 watch(
   () => totals.value.byCategory,
   (parts) => {
-    if (filter.value && !parts.some((p) => p.category === filter.value)) filter.value = null
+    if (filter.value && !parts.some((p) => p.category === filter.value)) filter.value = null;
   },
-)
+);
 /** This month only: priced Items still due after today. */
 const coming = computed(() =>
   month.value !== thisMonth.value
@@ -59,40 +59,40 @@ const coming = computed(() =>
         })),
         today.value,
       ),
-)
-const comingTotal = computed(() => coming.value.reduce((s, c) => s + c.priceCents, 0))
+);
+const comingTotal = computed(() => coming.value.reduce((s, c) => s + c.priceCents, 0));
 
 const shown = computed(() =>
   (expenses.data.value ?? []).filter(
     (e) => e.date.startsWith(month.value) && (!filter.value || e.category === filter.value),
   ),
-)
+);
 
 function pick(category: Category) {
-  filter.value = filter.value === category ? null : category
+  filter.value = filter.value === category ? null : category;
 }
 
 const label = (e: Expense) =>
-  e.item_name ? t('moneyList.from', { name: e.item_name }) : e.description || t(`categories.${e.category}`)
+  e.item_name ? t('moneyList.from', { name: e.item_name }) : e.description || t(`categories.${e.category}`);
 
 // the add / edit sheet
-const sheetOpen = ref(false)
-const editing = ref<Expense | null>(null)
+const sheetOpen = ref(false);
+const editing = ref<Expense | null>(null);
 /** A new Expense starts today, or on the last day of the month on screen when that month is over. */
 const startDate = computed(() =>
   month.value === thisMonth.value ? today.value : addDays(`${shiftMonth(month.value, 1)}-01`, -1),
-)
+);
 function openNew() {
-  editing.value = null
-  sheetOpen.value = true
+  editing.value = null;
+  sheetOpen.value = true;
 }
 function openExpense(e: Expense) {
-  editing.value = e
-  sheetOpen.value = true
+  editing.value = e;
+  sheetOpen.value = true;
 }
 /** After saving, show the month the Expense is in. */
 function saved(date: string) {
-  month.value = date.slice(0, 7)
+  month.value = date.slice(0, 7);
 }
 </script>
 

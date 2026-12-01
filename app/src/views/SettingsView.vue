@@ -1,74 +1,74 @@
 <script setup lang="ts">
-import { DEFAULT_DAY_REMINDER_TIME, roundToQuarterHour } from '@oopsforgot/shared'
-import { ChevronRight } from '@lucide/vue'
-import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { formatTime } from '../format'
-import SheetLine from '../items/SheetLine.vue'
-import { INPUT, SECTION_TITLE } from '../items/ui'
-import { keepSavedTimeZone, timeZoneDiffers } from '../settings/timeZoneCheck'
-import { browserTimeZone, useAuth } from '../stores/auth'
-import { useProfileSave } from '../settings/profileSave'
-import DateTimeInput from '../components/DateTimeInput.vue'
-import PageHeader from '../components/PageHeader.vue'
-import { dayReminderTime } from '../today'
-import { setTheme, theme, THEMES } from '../theme'
-import PushSettings from '../push/PushSettings.vue'
-import CalendarFeed from '../settings/CalendarFeed.vue'
-import { CONTACT_EMAIL } from '../contact'
-import { usePushDevices } from '../push/devices'
-import { keepPushOff, usePushOff } from '../push/pushOff'
-import { useRoute } from 'vue-router'
-import { BellOff } from '@lucide/vue'
+import { DEFAULT_DAY_REMINDER_TIME, roundToQuarterHour } from '@oopsforgot/shared';
+import { ChevronRight } from '@lucide/vue';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatTime } from '../format';
+import SheetLine from '../items/SheetLine.vue';
+import { INPUT, SECTION_TITLE } from '../items/ui';
+import { keepSavedTimeZone, timeZoneDiffers } from '../settings/timeZoneCheck';
+import { browserTimeZone, useAuth } from '../stores/auth';
+import { useProfileSave } from '../settings/profileSave';
+import DateTimeInput from '../components/DateTimeInput.vue';
+import PageHeader from '../components/PageHeader.vue';
+import { dayReminderTime } from '../today';
+import { setTheme, theme, THEMES } from '../theme';
+import PushSettings from '../push/PushSettings.vue';
+import CalendarFeed from '../settings/CalendarFeed.vue';
+import { CONTACT_EMAIL } from '../contact';
+import { usePushDevices } from '../push/devices';
+import { keepPushOff, usePushOff } from '../push/pushOff';
+import { useRoute } from 'vue-router';
+import { BellOff } from '@lucide/vue';
 
-const auth = useAuth()
-const { t } = useI18n()
-const route = useRoute()
+const auth = useAuth();
+const { t } = useI18n();
+const route = useRoute();
 // "Turn on notifications" elsewhere opens this page with the Notifications line open
-const openLine = ref<string | null>(route.query.open === 'push' ? 'push' : null)
-const pushOff = usePushOff()
-const pushLine = ref<HTMLElement>()
+const openLine = ref<string | null>(route.query.open === 'push' ? 'push' : null);
+const pushOff = usePushOff();
+const pushLine = ref<HTMLElement>();
 function showPush() {
-  openLine.value = 'push'
-  pushLine.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  openLine.value = 'push';
+  pushLine.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-const here = browserTimeZone()
+const here = browserTimeZone();
 // The saved zone is always offered, even when the browser's list lacks it (Chrome has no plain "UTC").
 const timeZones = computed(() => {
-  const list = Intl.supportedValuesOf('timeZone')
-  const saved = auth.profile?.time_zone
-  return saved && !list.includes(saved) ? [saved, ...list] : list
-})
-const currencies = Intl.supportedValuesOf('currency')
+  const list = Intl.supportedValuesOf('timeZone');
+  const saved = auth.profile?.time_zone;
+  return saved && !list.includes(saved) ? [saved, ...list] : list;
+});
+const currencies = Intl.supportedValuesOf('currency');
 
-const profile = computed(() => auth.profile)
-const toggle = (line: string) => (openLine.value = openLine.value === line ? null : line)
-const { error, redraw, save } = useProfileSave(openLine)
+const profile = computed(() => auth.profile);
+const toggle = (line: string) => (openLine.value = openLine.value === line ? null : line);
+const { error, redraw, save } = useProfileSave(openLine);
 
-const dayTime = dayReminderTime
+const dayTime = dayReminderTime;
 function setDayTime(value: string) {
-  if (value) void save({ day_reminder_time: roundToQuarterHour(value) })
+  if (value) void save({ day_reminder_time: roundToQuarterHour(value) });
 }
 
 /** How long Expired Items stay: 1 week, 1 month (the default), 3 or 6 months, 1 year, or never deleted. */
-const CLEANUP = [7, 30, 90, 180, 365, null] as const
-const cleanupKey = (days: number | null) => (days === null ? 'never' : `d${days}`)
+const CLEANUP = [7, 30, 90, 180, 365, null] as const;
+const cleanupKey = (days: number | null) => (days === null ? 'never' : `d${days}`);
 // a profile saved on the device before this setting existed: the default
 const cleanupDays = computed(() =>
   profile.value?.expired_cleanup_days === undefined ? 30 : profile.value.expired_cleanup_days,
-)
+);
 
-const devices = usePushDevices()
+const devices = usePushDevices();
 const lines = {
   push: () => {
-    const n = devices.data.value?.length ?? 0
-    return n ? t('settings.pushOn', { n }, n) : t('settings.pushOff')
+    const n = devices.data.value?.length ?? 0;
+    return n ? t('settings.pushOn', { n }, n) : t('settings.pushOff');
   },
   dayTime: () => formatTime(`${dayTime.value}:00`),
   timeZone: () => profile.value?.time_zone ?? '',
   currency: () => profile.value?.currency ?? '',
   cleanup: () => t(`settings.cleanup.${cleanupKey(cleanupDays.value)}`),
-}
+};
 </script>
 
 <template>

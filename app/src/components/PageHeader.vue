@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ChevronLeft } from '@lucide/vue'
-import AvatarMenu from './AvatarMenu.vue'
+import { ChevronLeft } from '@lucide/vue';
+import AvatarMenu from './AvatarMenu.vue';
 
 /** Header of a settings-style page: Back on phones, the title, and the avatar menu to switch pages. */
-defineProps<{ title: string }>()
+defineProps<{ title: string }>();
 </script>
 
 <template>

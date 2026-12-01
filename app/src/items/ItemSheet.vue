@@ -7,9 +7,9 @@ import {
   type Recurrence,
   type ReminderOffset,
   REMINDER_OFFSETS,
-} from '@oopsforgot/shared'
-import { Check, Pencil, X } from '@lucide/vue'
-import CategoryIcon from '../components/CategoryIcon.vue'
+} from '@oopsforgot/shared';
+import { Check, Pencil, X } from '@lucide/vue';
+import CategoryIcon from '../components/CategoryIcon.vue';
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -24,48 +24,48 @@ import {
   DialogPortal,
   DialogRoot,
   DialogTitle,
-} from 'reka-ui'
-import { computed, reactive, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { formatDate, formatMoney, formatTimes } from '../format'
-import { currency, nowLocal, today } from '../today'
-import { useItemActions } from './actions'
-import { dueDateOf, handledNow, type Item, questionOf, recurrenceOf, useUpdateItem } from './api'
-import QuestionBox from './QuestionBox.vue'
-import CategoryChips from './CategoryChips.vue'
-import RepeatPicker from './RepeatPicker.vue'
-import ToastBar from '../components/ToastBar.vue'
-import { fittingReminders } from './reminderFit'
-import ReminderChips from './ReminderChips.vue'
-import { blockedOffline } from '../online'
-import SheetLine from './SheetLine.vue'
-import { INPUT as input } from './ui'
-import DateTimeInput from '../components/DateTimeInput.vue'
-import { finishAfterStart } from './times'
-import TimeRange from './TimeRange.vue'
-import { useSheetDrag } from './sheetDrag'
-import CountdownText from './CountdownText.vue'
+} from 'reka-ui';
+import { computed, reactive, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatDate, formatMoney, formatTimes } from '../format';
+import { currency, nowLocal, today } from '../today';
+import { useItemActions } from './actions';
+import { dueDateOf, handledNow, type Item, questionOf, recurrenceOf, useUpdateItem } from './api';
+import QuestionBox from './QuestionBox.vue';
+import CategoryChips from './CategoryChips.vue';
+import RepeatPicker from './RepeatPicker.vue';
+import ToastBar from '../components/ToastBar.vue';
+import { fittingReminders } from './reminderFit';
+import ReminderChips from './ReminderChips.vue';
+import { blockedOffline } from '../online';
+import SheetLine from './SheetLine.vue';
+import { INPUT as input } from './ui';
+import DateTimeInput from '../components/DateTimeInput.vue';
+import { finishAfterStart } from './times';
+import TimeRange from './TimeRange.vue';
+import { useSheetDrag } from './sheetDrag';
+import CountdownText from './CountdownText.vue';
 
-const props = defineProps<{ item: Item | null }>()
-const emit = defineEmits<{ close: [] }>()
-const { t } = useI18n()
-const update = useUpdateItem()
-const actions = useItemActions()
-const confirmingDelete = ref(false)
-const question = computed(() => (props.item ? questionOf(props.item, nowLocal.value) : null))
+const props = defineProps<{ item: Item | null }>();
+const emit = defineEmits<{ close: [] }>();
+const { t } = useI18n();
+const update = useUpdateItem();
+const actions = useItemActions();
+const confirmingDelete = ref(false);
+const question = computed(() => (props.item ? questionOf(props.item, nowLocal.value) : null));
 /** Captured when the question opens, so the title stays right while the sheet closes. */
-const deletingName = ref('')
+const deletingName = ref('');
 
 interface Draft {
-  name: string
-  category: Category | null
-  due_date: string
-  due_time: string
-  finish_time: string
-  recurrence: Recurrence | null | undefined
-  price: string
-  notes: string
-  reminders: ReminderOffset[]
+  name: string;
+  category: Category | null;
+  due_date: string;
+  due_time: string;
+  finish_time: string;
+  recurrence: Recurrence | null | undefined;
+  price: string;
+  notes: string;
+  reminders: ReminderOffset[];
 }
 
 const toDraft = (item: Item): Draft => ({
@@ -78,7 +78,7 @@ const toDraft = (item: Item): Draft => ({
   price: item.price_cents != null ? (item.price_cents / 100).toFixed(2) : '',
   notes: item.notes,
   reminders: [...item.reminder_offsets],
-})
+});
 
 const draft = reactive<Draft>({
   name: '',
@@ -90,41 +90,41 @@ const draft = reactive<Draft>({
   price: '',
   notes: '',
   reminders: [],
-})
-const saved = ref<Draft | null>(null)
-const openLine = ref<string | null>(null)
-const errors = ref<string[]>([])
-const justSaved = ref(false)
-const asking = ref(false)
-const session = ref(0)
+});
+const saved = ref<Draft | null>(null);
+const openLine = ref<string | null>(null);
+const errors = ref<string[]>([]);
+const justSaved = ref(false);
+const asking = ref(false);
+const session = ref(0);
 
 watch(
   () => props.item?.id,
   () => {
-    if (!props.item) return
-    Object.assign(draft, toDraft(props.item))
-    saved.value = toDraft(props.item)
-    openLine.value = null
-    errors.value = []
-    justSaved.value = false
-    session.value++
+    if (!props.item) return;
+    Object.assign(draft, toDraft(props.item));
+    saved.value = toDraft(props.item);
+    openLine.value = null;
+    errors.value = [];
+    justSaved.value = false;
+    session.value++;
   },
   { immediate: true },
-)
+);
 
 // The saved Item can change under the sheet (an answered question, Handled, a refetch). Follow it while
 // nothing is being edited, so the sheet never shows stale values or saves them back over the change.
 watch(
   () => props.item && toDraft(props.item),
   (fresh) => {
-    if (!fresh || !saved.value || dirty.value || sameDraft(fresh, saved.value)) return
-    Object.assign(draft, fresh)
-    saved.value = fresh
-    session.value++
+    if (!fresh || !saved.value || dirty.value || sameDraft(fresh, saved.value)) return;
+    Object.assign(draft, fresh);
+    saved.value = fresh;
+    session.value++;
   },
-)
+);
 
-const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x))
+const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** Two drafts mean the same Item, ignoring spaces around text and how the Recurrence object was built. */
 function sameDraft(a: Draft, b: Draft): boolean {
@@ -140,10 +140,10 @@ function sameDraft(a: Draft, b: Draft): boolean {
     a.price.trim() === b.price.trim() &&
     a.notes.trim() === b.notes.trim() &&
     sameSet(a.reminders, b.reminders)
-  )
+  );
 }
-const dirty = computed(() => saved.value !== null && !sameDraft(draft, saved.value))
-const priceCents = computed(() => (draft.price.trim() ? parseAmount(draft.price) : null))
+const dirty = computed(() => saved.value !== null && !sameDraft(draft, saved.value));
+const priceCents = computed(() => (draft.price.trim() ? parseAmount(draft.price) : null));
 const shownDue = computed(() =>
   props.item && draft.due_date
     ? dueDateOf(
@@ -156,22 +156,22 @@ const shownDue = computed(() =>
         today.value,
       )
     : '',
-)
-const left = computed(() => (shownDue.value ? countdown(shownDue.value, today.value) : null))
+);
+const left = computed(() => (shownDue.value ? countdown(shownDue.value, today.value) : null));
 
-const toggle = (line: string) => (openLine.value = openLine.value === line ? null : line)
-const pick = () => (openLine.value = null)
+const toggle = (line: string) => (openLine.value = openLine.value === line ? null : line);
+const pick = () => (openLine.value = null);
 
 async function save(): Promise<boolean> {
-  if (blockedOffline()) return false
+  if (blockedOffline()) return false;
   errors.value = [
     !draft.name.trim() && 'name',
     !draft.due_date && 'dueDate',
     !finishAfterStart(draft.due_time, draft.finish_time) && 'finish',
     draft.price.trim() && priceCents.value === null && 'price',
     draft.recurrence === undefined && 'every',
-  ].filter((e): e is string => !!e)
-  if (errors.value.length || !props.item) return false
+  ].filter((e): e is string => !!e);
+  if (errors.value.length || !props.item) return false;
   // What is being sent; anything typed while it is in flight stays unsaved.
   const sending: Draft = {
     ...draft,
@@ -182,8 +182,8 @@ async function save(): Promise<boolean> {
       dueTime: draft.due_time || null,
       recurrence: draft.recurrence ?? null,
     }),
-  }
-  const dropped = draft.reminders.filter((o) => !sending.reminders.includes(o))
+  };
+  const dropped = draft.reminders.filter((o) => !sending.reminders.includes(o));
   try {
     await update.mutateAsync({
       id: props.item.id,
@@ -197,65 +197,65 @@ async function save(): Promise<boolean> {
       price_cents: priceCents.value,
       notes: draft.notes.trim(),
       reminder_offsets: sending.reminders,
-    })
-    saved.value = sending
+    });
+    saved.value = sending;
     // remove only what was dropped; choices made while saving stay (and stay unsaved)
-    draft.reminders = draft.reminders.filter((o) => !dropped.includes(o))
-    justSaved.value = true
-    return true
+    draft.reminders = draft.reminders.filter((o) => !dropped.includes(o));
+    justSaved.value = true;
+    return true;
   } catch {
-    errors.value = ['save']
-    return false
+    errors.value = ['save'];
+    return false;
   }
 }
 
 /** Handled and Delete act on the saved Item straight away; Delete closes the sheet. */
 function toggleHandled() {
-  if (props.item) void actions.toggleHandled(props.item, dueDateOf(props.item, today.value))
+  if (props.item) void actions.toggleHandled(props.item, dueDateOf(props.item, today.value));
 }
 function askDelete() {
-  deletingName.value = props.item?.name ?? ''
-  confirmingDelete.value = true
+  deletingName.value = props.item?.name ?? '';
+  confirmingDelete.value = true;
 }
 async function remove() {
-  if (!props.item) return
-  const item = props.item
-  emit('close')
-  await actions.delete(item)
+  if (!props.item) return;
+  const item = props.item;
+  emit('close');
+  await actions.delete(item);
 }
 
 /** A tap outside with unsaved changes asks too, instead of doing nothing. */
 function onOutside(e: Event) {
-  if (!dirty.value) return
-  e.preventDefault()
-  requestClose()
+  if (!dirty.value) return;
+  e.preventDefault();
+  requestClose();
 }
 
 /** Closing with unsaved changes asks first. */
 function requestClose() {
-  if (update.isPending.value) return
-  if (dirty.value) asking.value = true
-  else emit('close')
+  if (update.isPending.value) return;
+  if (dirty.value) asking.value = true;
+  else emit('close');
 }
 /**
  * Save (the top bar's, or the leave question's) saves and closes the sheet. If saving fails, everything
  * stays open with the reason.
  */
 async function saveAndClose() {
-  if (!(await save())) return
-  asking.value = false
-  emit('close')
+  if (!(await save())) return;
+  asking.value = false;
+  emit('close');
 }
 function discard() {
-  asking.value = false
-  emit('close')
+  asking.value = false;
+  emit('close');
 }
 
 const drag = useSheetDrag(
   () => emit('close'),
   () => dirty.value,
   requestClose,
-)
+);
 
 const lineText = {
   dueDate: () => (draft.due_date ? formatDate(draft.due_date, today.value) : t('itemSheet.none')),
@@ -275,14 +275,14 @@ const lineText = {
       dueDate: draft.due_date,
       dueTime: draft.due_time || null,
       recurrence: draft.recurrence ?? null,
-    })
+    });
     return kept.length
       ? REMINDER_OFFSETS.filter((o) => kept.includes(o))
           .map((o) => t('reminders.before', { when: t(`reminders.offsets.${o}`) }))
           .join(', ')
-      : t('reminders.none')
+      : t('reminders.none');
   },
-}
+};
 </script>
 
 <template>

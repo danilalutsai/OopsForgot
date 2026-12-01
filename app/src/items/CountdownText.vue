@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Countdown } from '@oopsforgot/shared'
+import type { Countdown } from '@oopsforgot/shared';
 
-defineProps<{ countdown: Countdown }>()
+defineProps<{ countdown: Countdown }>();
 </script>
 
 <template>

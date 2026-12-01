@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { CATEGORIES, type Category } from '@oopsforgot/shared'
-import CategoryIcon from '../components/CategoryIcon.vue'
+import { CATEGORIES, type Category } from '@oopsforgot/shared';
+import CategoryIcon from '../components/CategoryIcon.vue';
 
 withDefaults(defineProps<{ legend: string; name: string; options?: readonly Category[] }>(), {
   options: () => CATEGORIES,
-})
-const model = defineModel<Category | null>({ required: true })
+});
+const model = defineModel<Category | null>({ required: true });
 </script>
 
 <template>

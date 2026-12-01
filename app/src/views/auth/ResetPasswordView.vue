@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import AuthCard from '../../components/AuthCard.vue'
-import TextField from '../../components/TextField.vue'
-import { useAuth } from '../../stores/auth'
-import { authErrorKey } from './errors'
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+import AuthCard from '../../components/AuthCard.vue';
+import TextField from '../../components/TextField.vue';
+import { useAuth } from '../../stores/auth';
+import { authErrorKey } from './errors';
 
-const auth = useAuth()
-const router = useRouter()
-const password = ref('')
-const error = ref<string | null>(null)
-const busy = ref(false)
+const auth = useAuth();
+const router = useRouter();
+const password = ref('');
+const error = ref<string | null>(null);
+const busy = ref(false);
 
 async function submit() {
-  if (password.value.length < 8) return (error.value = 'auth.errors.weakPassword')
-  if (busy.value) return
-  busy.value = true
-  const failed = await auth.setNewPassword(password.value)
-  busy.value = false
-  if (failed) error.value = authErrorKey(failed)
-  else await router.replace('/')
+  if (password.value.length < 8) return (error.value = 'auth.errors.weakPassword');
+  if (busy.value) return;
+  busy.value = true;
+  const failed = await auth.setNewPassword(password.value);
+  busy.value = false;
+  if (failed) error.value = authErrorKey(failed);
+  else await router.replace('/');
 }
 </script>
 

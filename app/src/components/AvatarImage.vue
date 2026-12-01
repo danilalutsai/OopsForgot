@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useAuth } from '../stores/auth'
+import { useAuth } from '../stores/auth';
 
-defineProps<{ size?: 'xs' | 'sm' | 'lg' }>()
-const auth = useAuth()
+defineProps<{ size?: 'xs' | 'sm' | 'lg' }>();
+const auth = useAuth();
 </script>
 
 <template>

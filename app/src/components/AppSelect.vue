@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string">
-import { Check, ChevronDown } from '@lucide/vue'
+import { Check, ChevronDown } from '@lucide/vue';
 import {
   SelectContent,
   SelectItem,
@@ -10,16 +10,16 @@ import {
   SelectTrigger,
   SelectValue,
   SelectViewport,
-} from 'reka-ui'
-import { INPUT } from '../items/ui'
+} from 'reka-ui';
+import { INPUT } from '../items/ui';
 
 /**
  * A choice from a short list, in the app's look instead of the phone's own picker: a field like the
  * date and time fields that opens a list below it. Give it an aria-label; a class goes on the field.
  */
-defineOptions({ inheritAttrs: false })
-defineProps<{ options: readonly { value: T; label: string }[] }>()
-const model = defineModel<T>({ required: true })
+defineOptions({ inheritAttrs: false });
+defineProps<{ options: readonly { value: T; label: string }[] }>();
+const model = defineModel<T>({ required: true });
 </script>
 
 <template>
